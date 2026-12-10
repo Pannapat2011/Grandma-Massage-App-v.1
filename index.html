@@ -314,6 +314,20 @@ details.form[open]>summary>.ic{transform:rotate(90deg)}
 .svc-add #svc-i{text-align:center;font-size:20px;padding:0}
 .svc-row{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:var(--rs);background:var(--surface2)}
 .svc-row b{flex:1;min-width:0}
+/* v5.3 ห้องนวด */
+.room-strip{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
+.room-strip::-webkit-scrollbar{display:none}
+.rchip{flex:0 0 auto;display:flex;flex-direction:column;gap:2px;min-width:112px;padding:9px 12px;border:1px solid var(--line);border-radius:var(--rs);background:var(--surface2);font-size:13px}
+.rchip b{font-size:14px}
+.rchip.r-ready{border-color:color-mix(in srgb,var(--ok) 45%,var(--line))}
+.rchip.r-prep{border-color:color-mix(in srgb,var(--warn) 60%,var(--line));background:color-mix(in srgb,var(--warn) 8%,var(--surface2))}
+.rchip.r-run{border-color:color-mix(in srgb,var(--info) 45%,var(--line))}
+.rchip .btn{margin-top:4px;min-height:32px}
+.room-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
+.kiosk-row{display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px;align-items:center}
+.kv{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:18px;letter-spacing:.08em;padding:10px 12px;border:1px dashed var(--line);border-radius:var(--rs);background:var(--surface2);user-select:all;word-break:break-all}
+.brd-row{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.brd-row:last-child{border-bottom:0}
 /* v5.2 ล้างข้อมูล */
 .danger-card{border-color:color-mix(in srgb,var(--bad) 35%,var(--line))}
 .rs-opts{display:grid;gap:8px;margin-bottom:14px}
@@ -927,6 +941,7 @@ body.bigui .main,body.bigui .panel{zoom:1.13}
       <div class="sec-head" style="margin-top:4px"><h3>รายชื่อรอคิว <span class="muted sm" id="wait-n"></span></h3><button class="btn btn-sm" data-act="waitOpen"><i class="ic" data-ic="plus" data-s="16"></i>เพิ่มคนรอ</button></div>
       <div id="wait-list" class="card list" style="margin-bottom:16px"></div>
       <div class="chips scroll-x" id="qf"></div>
+      <div id="room-strip" class="room-strip" hidden></div>
       <div id="q-list" class="stack"></div>
     </section>
 
@@ -1109,7 +1124,7 @@ body.bigui .main,body.bigui .panel{zoom:1.13}
           <button class="set-cat" data-act="setCat" data-cat="staff"><span class="mt-ic" style="--c:var(--warn)"><i class="ic" data-ic="users"></i></span><span class="sc-t"><b>หมอ &amp; คิว</b><small>การจัดคิว · ค่ามือ · เวลาร้าน · เช็คชื่อ GPS · เวลาพัก</small></span><span class="sc-r" data-st="staff"></span><i class="ic sc-chev" data-ic="chev" data-s="18"></i></button>
           <button class="set-cat" data-act="setCat" data-cat="sec"><span class="mt-ic" style="--c:var(--bad)"><i class="ic" data-ic="shield"></i></span><span class="sc-t"><b>ความปลอดภัย</b><small>รหัสเจ้าของ · รหัสแคชเชียร์ · PIN · กันโกง · เครื่องที่อนุมัติ · สำรองข้อมูล</small></span><span class="sc-r" data-st="sec"></span><i class="ic sc-chev" data-ic="chev" data-s="18"></i></button>
           <button class="set-cat" data-act="setCat" data-cat="cust"><span class="mt-ic" style="--c:var(--info)"><i class="ic" data-ic="spark"></i></span><span class="sc-t"><b>ลูกค้า &amp; ยอดขาย</b><small>เป้ายอดขาย · โปรโมชันจอลูกค้า · ลิงก์รีวิว · ข้อความชวนกลับ</small></span><span class="sc-r" data-st="cust"></span><i class="ic sc-chev" data-ic="chev" data-s="18"></i></button>
-          <button class="set-cat" data-act="setCat" data-cat="sys"><span class="mt-ic" style="--c:var(--bad)"><i class="ic" data-ic="box"></i></span><span class="sc-t"><b>ข้อมูล &amp; ระบบ</b><small>ทดสอบเครื่อง · กล้องวงจรปิด · ล้างข้อมูลทดสอบ (Set zero)</small></span><span class="sc-r" data-st="sys"></span><i class="ic sc-chev" data-ic="chev" data-s="18"></i></button>
+          <button class="set-cat" data-act="setCat" data-cat="sys"><span class="mt-ic" style="--c:var(--bad)"><i class="ic" data-ic="box"></i></span><span class="sc-t"><b>ข้อมูล &amp; ระบบ</b><small>ห้องนวด &amp; บอร์ด ESP32 · ทดสอบเครื่อง · กล้องวงจรปิด · ล้างข้อมูลทดสอบ</small></span><span class="sc-r" data-st="sys"></span><i class="ic sc-chev" data-ic="chev" data-s="18"></i></button>
           <button class="set-cat" data-act="setCat" data-cat="dev"><span class="mt-ic" style="--c:var(--ink2)"><i class="ic" data-ic="monitor"></i></span><span class="sc-t"><b>เครื่องนี้ &amp; แจ้งเตือน</b><small>ธีม · ตัวหนังสือใหญ่ · เสียง · แจ้งเตือนเด้งเข้ามือถือ</small></span><span class="sc-r" data-st="dev"></span><i class="ic sc-chev" data-ic="chev" data-s="18"></i></button>
         </div>
       </div>
@@ -1332,6 +1347,28 @@ body.bigui .main,body.bigui .panel{zoom:1.13}
           <div class="row"><div><b>ตัวหนังสือใหญ่</b><div class="muted sm">สำหรับแท็บเล็ตหน้าร้าน</div></div><input type="checkbox" class="switch" id="set-bigui"></div>
         </div>
       </div>
+      <div data-cat="sys" class="set-group owner-only"><h4>ห้องนวด</h4>
+        <div class="card form">
+          <p class="muted sm" style="margin:0 0 12px">ลงคิวแล้วระบบใส่ห้องว่างให้เอง (เลือกเองตอนลงคิวได้) · จอห้อง ESP32 หน้าห้องจะโชว์ลูกค้าของห้องนั้น · ชื่อห้องใช้ได้แค่ไทย/อังกฤษ/ตัวเลข ไม่เกิน 15 ตัว (จอบอร์ดแสดงอีโมจิไม่ได้)</p>
+          <div id="room-edit" class="stack" style="gap:8px;margin-bottom:10px"></div>
+          <div class="btn-row"><button class="btn grow" data-act="roomAdd"><i class="ic" data-ic="plus" data-s="18"></i>เพิ่มห้อง</button><button class="btn btn-primary grow" data-act="roomSave">บันทึกห้อง</button></div>
+        </div>
+      </div>
+      <div data-cat="sys" class="set-group owner-only"><h4>บอร์ด ESP32 (จอห้อง · จอเช็คอิน)</h4>
+        <div class="card form">
+          <p class="muted sm" style="margin:0 0 10px">บอร์ดคุยกับเว็บนี้โดยตรงผ่านเน็ต ไม่ต้องเปิดคอม · ใส่ 2 ค่านี้ในไฟล์ <code>include/secrets.h</code> ของเฟิร์มแวร์ (หรือพิมพ์ Device key บนจอบอร์ด เมนูช่าง › แท็บ Server)</p>
+          <label class="field"><span>SCRIPT_URL</span><div class="kv" id="dev-url" style="font-size:12px;letter-spacing:0"></div></label>
+          <label class="field"><span>Device key</span><div class="kv" id="dev-key">—</div></label>
+          <div class="btn-row"><button class="btn grow" data-act="devKeyCopy">คัดลอก key</button><button class="btn btn-primary grow" data-act="devKeyNew">สุ่ม key ใหม่</button></div>
+          <p class="muted sm" style="margin:8px 0 14px">สุ่มใหม่แล้วบอร์ดเดิมทุกตัวต้องใส่ key ใหม่</p>
+          <h5 style="margin:0 0 8px">ปุ่มบนจอเช็คอิน (สูงสุด 6)</h5>
+          <p class="muted sm" style="margin:0 0 10px">ลูกค้าแตะเลือกแล้วได้บัตรคิว ชื่อเข้า "รายชื่อรอ" · แคชเชียร์กดลงคิวเอง (ยังไม่เกิดยอดขาย)</p>
+          <div id="kiosk-edit" class="stack" style="gap:8px;margin-bottom:10px"></div>
+          <button class="btn btn-primary btn-block" data-act="kioskSave">บันทึกปุ่มจอเช็คอิน</button>
+          <h5 style="margin:16px 0 6px">บอร์ดที่ติดต่อมา (6 ชม. ล่าสุด)</h5>
+          <div id="brd-list"></div>
+        </div>
+      </div>
       <div data-cat="sys" class="set-group"><h4>ทดสอบเครื่องนี้</h4>
         <div class="card form"><p class="muted sm" style="margin:0 0 12px">เช็คว่ามือถือ/แท็บเล็ตเครื่องนี้ใช้ได้ทุกฟังก์ชันไหม: เน็ต กล้อง สแกน QR แจ้งเตือน เสียง GPS สแกนหน้า ฯลฯ</p>
           <button class="btn btn-primary btn-block" data-act="go" data-tab="selftest">เปิดหน้าทดสอบ</button></div>
@@ -1361,7 +1398,7 @@ body.bigui .main,body.bigui .panel{zoom:1.13}
         </div>
       </div>
       </div>
-      <p class="muted sm center" style="margin-top:24px">ประคบทอง Spa System v5.2</p>
+      <p class="muted sm center" style="margin-top:24px">ประคบทอง Spa System v5.3</p>
     </section>
   </main>
 </div>
@@ -1381,6 +1418,7 @@ body.bigui .main,body.bigui .panel{zoom:1.13}
   <div class="field"><span>ระยะเวลา</span><div id="w-durs" class="chips"></div></div>
   <div class="field" id="w-ad-f"><span>บริการเสริม</span><div id="w-addons" class="chips addons"></div></div>
   <div class="field"><span>หมอนวด</span><div id="w-drs" class="chips"></div></div>
+  <div class="field" id="w-room-f" hidden><span>ห้อง</span><div id="w-rooms" class="chips"></div></div>
   <div class="field" style="display:flex;align-items:center;justify-content:space-between;gap:10px"><span style="margin:0">มากี่คน (ลงคิวกลุ่ม แบ่งหมอให้อัตโนมัติ)</span><div class="stepper sm" style="margin:0"><button class="icon-btn" data-act="wPax" data-v="-1">−</button><b class="num" id="w-pax">1</b><button class="icon-btn" data-act="wPax" data-v="1">+</button></div></div>
   <div id="w-src-f" class="field" hidden><span>ลูกค้าใหม่ รู้จักร้านจากไหน?</span><div id="w-src" class="chips chips-sm"></div></div>
   <label class="field"><span>หมายเหตุ</span><input id="w-note" class="input" placeholder="เช่น เน้นหนัก, แพ้ยาหม่อง" autocomplete="off"></label>
@@ -1389,6 +1427,13 @@ body.bigui .main,body.bigui .panel{zoom:1.13}
     <div class="price-line"><span>ราคา</span><div class="price-in"><span>฿</span><input id="w-price" type="number" inputmode="numeric" min="0"></div></div>
     <div class="btn-row"><button class="btn btn-ghost" data-act="saveWalk" data-pay="1">บันทึก + รับเงิน</button><button class="btn btn-primary grow" data-act="saveWalk"><i class="ic" data-ic="check"></i>บันทึกคิว</button></div>
   </div>
+</div></div>
+
+<div class="sheet" id="sh-room" hidden><div class="panel narrow">
+  <div class="grab"></div>
+  <div class="sh-head"><h2>ย้ายห้อง</h2><button class="icon-btn" data-act="close" aria-label="ปิด"><i class="ic" data-ic="x"></i></button></div>
+  <p class="muted sm" id="rm-who" style="margin:0 0 12px"></p>
+  <div id="rm-list" class="chips"></div>
 </div></div>
 
 <div class="sheet" id="sh-extend" hidden><div class="panel">
@@ -2733,6 +2778,7 @@ function queueCard(q) {
   const um = unackMin(q);
   if (um >= 0) st += ` <span class="pill ${um >= ROT().ackWarnMin ? 'p-bad' : 'p-mute'}">⏳ ${esc(q.dr)} ยังไม่รับคิว ${um} น.</span>`;
   if (um >= 0) acts.push(`<button class="btn btn-sm ${um >= ROT().ackWarnMin ? 'btn-danger' : ''}" data-act="reassign" data-id="${esc(q.id)}">🔄 เปลี่ยนหมอ</button>`);
+  if (ROOMS().length && q.status === 'active' && (q.kind === 'svc' || q.kind === 'course')) st += ` <button class="pill ${q.room ? 'p-info' : 'p-warn'}" style="border:0;cursor:pointer" data-act="qRoom" data-id="${esc(q.id)}">🚪 ${q.room ? esc(roomN(q.room)) + (q.go ? ' · เริ่มแล้ว' : '') : 'ยังไม่ใส่ห้อง'}</button>`;
   if (q.status === 'active') {
     acts.push(`<button class="btn btn-sm" data-act="extend" data-id="${esc(q.id)}">${ic('clock', 16)}ต่อเวลา</button>`);
     acts.push(`<button class="btn btn-sm btn-ok" data-act="finish" data-id="${esc(q.id)}">${ic('check', 16)}จบงาน</button>`);
@@ -2810,6 +2856,7 @@ function renderQueue() {
     if (!ra) return (a.startTime + a.d * 6e4) - (b.startTime + b.d * 6e4);
     return idNum(b.id) - idNum(a.id);
   });
+  renderRoomStrip();
   $('#q-list').innerHTML = items.map(queueCard).join('') || empty(qFilter === 'all' ? 'ยังไม่มีคิววันนี้ — กดปุ่ม “ลงคิว” เพื่อเริ่ม' : 'ไม่มีรายการในหมวดนี้', '🧘');
 }
 
@@ -2928,7 +2975,7 @@ const drLabel = v => v === AUTO ? (rotation()[0]?.n || '') : v;
 /* ═════════ walk-in ═════════ */
 function openWalkin(dr) {
   const first = TYPES.find(t => dursOf(t.k).length) || TYPES[0];
-  W = { t: first.k, d: dursOf(first.k).includes(60) ? 60 : dursOf(first.k)[0], dr: dr && isFree(dr) ? dr : AUTO, touched: false, addons: [], pax: 1, src: '', waitId: '' };
+  W = { t: first.k, d: dursOf(first.k).includes(60) ? 60 : dursOf(first.k)[0], dr: dr && isFree(dr) ? dr : AUTO, touched: false, addons: [], pax: 1, src: '', waitId: '', room: '' };
   $('#w-name').value = ''; $('#w-note').value = ''; $('#w-cmd').value = ''; $('#w-tag').innerHTML = ''; $('#w-cinfo').innerHTML = ''; $('#w-smart').innerHTML = ''; loadHistory();
   renderWalkin();
   openSheet('sh-walk');
@@ -2940,6 +2987,7 @@ function renderWalkin() {
   if (!ds.includes(W.d)) W.d = ds.includes(60) ? 60 : ds[0];
   $('#w-durs').innerHTML = ds.map(d => `<button class="chip ${W.d === d ? 'on' : ''}" data-act="wDur" data-d="${d}">${durLabel(d)} <small>${baht(priceOf(W.t, d))}</small></button>`).join('');
   $('#w-drs').innerHTML = drChips(W.dr, 'wDr') + waitHint();
+  renderWalkRooms();
   $('#w-notes').innerHTML = NOTE_TAGS.map(t => `<button class="chip" data-act="wNote" data-t="${esc(t)}">+ ${esc(t)}</button>`).join('');
   if (!W.touched) $('#w-price').value = (priceOf(W.t, W.d) + addonSum()) * (W.pax || 1);
   renderWalkExtras();
@@ -3082,6 +3130,57 @@ function renderSvcList() {
 async function saveSvcs(list, msg) {
   await api('SET_CONFIG', { svcs: list });
   syncTypes(); renderSvcList(); fillSettings(); toast(msg, 'ok');
+}
+
+/* ═════════ v5.3 ห้องนวด + บอร์ด ESP32 ═════════ */
+const ROOMS = () => S?.cfg?.rooms || [];
+const roomN = id => (ROOMS().find(r => r.id === id) || {}).n || 'ห้องที่ถูกลบ';
+const roomQ = id => (S.qs || []).find(q => q.status === 'active' && q.room === id);
+const roomPrepd = id => { const s = (S.roomSt || {})[id]; return !s || s.prep !== false; };
+function roomState(id) {
+  const q = roomQ(id);
+  if (q) return q.go ? { k: 'run', t: `นวดอยู่ · ${esc(q.dr)}`, q } : { k: 'run', t: `รอเริ่ม · ${esc(cleanName(q.n))}`, q };
+  return roomPrepd(id) ? { k: 'ready', t: 'ว่าง พร้อม' } : { k: 'prep', t: 'ต้องเตรียมห้อง' };
+}
+function renderRoomStrip() {
+  const el = $('#room-strip'); if (!el) return;
+  const rs = ROOMS();
+  el.hidden = !rs.length;
+  el.innerHTML = rs.map(r => {
+    const s = roomState(r.id);
+    return `<div class="rchip r-${s.k}"><b>🚪 ${esc(r.n)}</b><span class="muted">${s.t}</span>${s.k === 'prep' ? `<button class="btn btn-sm btn-ok" data-act="roomPrep" data-room="${esc(r.id)}">✓ เตรียมเสร็จ</button>` : ''}</div>`;
+  }).join('');
+}
+function renderWalkRooms() {
+  const f = $('#w-room-f'); if (!f) return;
+  const rs = ROOMS();
+  f.hidden = !rs.length || (W.pax || 1) > 1;
+  if (f.hidden) return;
+  if (W.room && W.room !== '-' && roomQ(W.room)) W.room = '';
+  const auto = rs.filter(r => !roomQ(r.id)).sort((a, b) => roomPrepd(b.id) - roomPrepd(a.id))[0];
+  $('#w-rooms').innerHTML = `<button class="chip ${!W.room ? 'on' : ''}" data-act="wRoom" data-r="">อัตโนมัติ${auto ? ` <small>${esc(auto.n)}</small>` : ' <small>ไม่มีห้องว่าง</small>'}</button>`
+    + rs.map(r => { const busy = roomQ(r.id); return `<button class="chip ${W.room === r.id ? 'on' : ''}" data-act="wRoom" data-r="${esc(r.id)}" ${busy ? 'disabled' : ''}>${esc(r.n)}${busy ? ' <small>มีลูกค้า</small>' : !roomPrepd(r.id) ? ' <small>ยังไม่เตรียม</small>' : ''}</button>`; }).join('')
+    + `<button class="chip ${W.room === '-' ? 'on' : ''}" data-act="wRoom" data-r="-">ไม่ใส่ห้อง</button>`;
+}
+function renderRoomEdit() {
+  const el = $('#room-edit'); if (!el) return;
+  el.innerHTML = ROOMS().map(r => roomRow(r.id, r.n)).join('') || '<div class="muted sm" data-empty>ยังไม่มีห้อง — กด "เพิ่มห้อง"</div>';
+}
+const roomRow = (id, n) => `<div class="room-row" data-rid="${esc(id || '')}"><input class="input" maxlength="15" value="${esc(n || '')}" placeholder="เช่น ห้อง 1, ห้อง VIP" aria-label="ชื่อห้อง"><button class="icon-btn danger" data-act="roomDel" aria-label="ลบห้อง">${ic('trash', 18)}</button></div>`;
+function kioskOpts(sel) {
+  let o = `<option value="">— ไม่ใช้ปุ่มนี้ —</option>`;
+  TYPES.forEach(t => dursOf(t.k).forEach(d => { const v = t.k + '|' + d; o += `<option value="${esc(v)}" ${v === sel ? 'selected' : ''}>${esc(t.n)} ${durLabel(d)} · ${baht(priceOf(t.k, d))}</option>`; }));
+  return o;
+}
+function renderDevCfg() {
+  if (!$('#kiosk-edit')) return;
+  const k = S.cfg?.kiosk || [];
+  $('#kiosk-edit').innerHTML = [0, 1, 2, 3, 4, 5].map(i => `<div class="kiosk-row"><b class="num muted">${i + 1}</b><select class="input" data-kiosk="${i}">${kioskOpts(k[i] ? k[i].t + '|' + k[i].d : '')}</select></div>`).join('');
+  $('#dev-url').textContent = SCRIPT_URL;
+  $('#dev-key').textContent = S.devKey || 'ยังไม่ได้ตั้ง — กด "สุ่ม key ใหม่"';
+  const bs = (S.boards || []).slice().sort((a, b) => b.at - a.at);
+  $('#brd-list').innerHTML = bs.map(b => { const m = Math.max(0, Math.round((now() - b.at) / 60000)); return `<div class="brd-row"><span><b class="num">${esc(b.id)}</b> · ${b.room ? 'จอ' + esc(roomN(b.room)) : 'จอเช็คอิน / ยังไม่เลือกห้อง'}</span><span class="${m <= 1 ? '' : 'muted'}">${m <= 1 ? '🟢 ออนไลน์' : m + ' นาทีที่แล้ว'}</span></div>`; }).join('')
+    || '<div class="muted sm">ยังไม่มีบอร์ดติดต่อมา</div>';
 }
 
 /* ═════════ v5.2 สแกนหน้า (face-api · ประมวลผลในเครื่อง ส่งแค่ลายใบหน้า 128 ตัวเลข) ═════════ */
@@ -3461,6 +3560,7 @@ function fillSettings() {
   $('#set-banksound').checked = bankSoundOn;
   updSlipMode(); updPushSt(); renderGwCfg(); renderSvcList();
   if ($('#cam-url')) $('#cam-url').value = S.cfg?.cam?.url || '';
+  renderRoomEdit(); renderDevCfg();
   updVoiceSt();
   $('#set-sound').checked = soundOn;
   const g = g4();
@@ -4557,6 +4657,34 @@ const A = {
   wType: ({ k }) => { W.t = k; W.touched = false; renderWalkin(); },
   wDur: ({ d }) => { W.d = Number(d); W.touched = false; renderWalkin(); },
   wDr: ({ n }) => { W.dr = n; $('#w-drs').innerHTML = drChips(W.dr, 'wDr'); },
+  wRoom: ({ r }) => { W.room = r || ''; renderWalkRooms(); },
+  qRoom: ({ id }) => {
+    const q = findQ(id); if (!q) return;
+    $('#rm-who').textContent = `คุณ${cleanName(q.n)} · ${q.dr} · ตอนนี้: ${q.room ? roomN(q.room) : 'ยังไม่ใส่ห้อง'}`;
+    $('#rm-list').innerHTML = ROOMS().map(r => { const b = roomQ(r.id); const mine = r.id === q.room; return `<button class="chip ${mine ? 'on' : ''}" data-act="qRoomSet" data-id="${esc(q.id)}" data-room="${esc(r.id)}" ${b && !mine ? 'disabled' : ''}>${esc(r.n)}${b && !mine ? ' <small>มีลูกค้า</small>' : !roomPrepd(r.id) ? ' <small>ยังไม่เตรียม</small>' : ''}</button>`; }).join('')
+      + `<button class="chip ${!q.room ? 'on' : ''}" data-act="qRoomSet" data-id="${esc(q.id)}" data-room="">ไม่ใส่ห้อง</button>`;
+    openSheet('sh-room');
+  },
+  qRoomSet: ({ id, room }, btn) => run(btn, async () => { await api('SET_QROOM', { id, room: room || '' }); closeSheet('sh-room'); toast(room ? `✓ ย้ายไป${roomN(room)} แล้ว` : 'เอาออกจากห้องแล้ว', 'ok'); }),
+  roomPrep: ({ room }, btn) => run(btn, async () => { await api('ROOM_PREP', { room }); toast(`✓ ${roomN(room)} พร้อมรับลูกค้า`, 'ok'); }),
+  roomAdd: () => { const el = $('#room-edit'); el.querySelector('[data-empty]')?.remove(); el.insertAdjacentHTML('beforeend', roomRow('', '')); el.lastElementChild.querySelector('input').focus(); },
+  roomDel: (_, btn) => { btn.closest('.room-row').remove(); },
+  roomSave: (_, btn) => run(btn, async () => {
+    const rooms = $$('#room-edit .room-row').map(r => ({ id: r.dataset.rid, n: r.querySelector('input').value.trim() })).filter(r => r.n);
+    await api('SET_CONFIG', { rooms }); renderRoomEdit(); renderDevCfg(); toast(`✓ บันทึกห้องแล้ว (${rooms.length} ห้อง)`, 'ok');
+  }),
+  kioskSave: (_, btn) => run(btn, async () => {
+    const kiosk = $$('#kiosk-edit select').map(s => s.value).filter(Boolean).map(v => { const [t, d] = v.split('|'); return { t, d: Number(d) }; });
+    await api('SET_CONFIG', { kiosk }); renderDevCfg(); toast(`✓ บันทึกปุ่มจอเช็คอินแล้ว (${kiosk.length} ปุ่ม)`, 'ok');
+  }),
+  devKeyNew: async (_, btn) => {
+    if (S.devKey && !await confirmDlg({ icon: '🔑', title: 'สุ่ม Device key ใหม่?', msg: 'บอร์ดทุกตัวที่ใช้ key เดิมจะต่อไม่ได้ จนกว่าจะใส่ key ใหม่', ok: 'สุ่มใหม่', tone: 'danger' })) return;
+    run(btn, async () => { await api('SET_SECRET', { kind: 'device', value: '' }); await pull(true); renderDevCfg(); toast('✓ ได้ Device key ใหม่แล้ว', 'ok'); });
+  },
+  devKeyCopy: async () => {
+    if (!S.devKey) return toast('ยังไม่มี key — กดสุ่มก่อน', 'warn');
+    try { await navigator.clipboard.writeText(S.devKey); toast('คัดลอก key แล้ว', 'ok'); } catch (e) { toast('คัดลอกไม่ได้ — กดค้างที่ key เพื่อเลือก', 'warn'); }
+  },
   wNote: ({ t }) => { const el = $('#w-note'); el.value = el.value.trim() ? el.value.trim().replace(/,$/, '') + ', ' + t : t; },
   saveWalk: (ds, btn) => run(btn, async () => {
     const n = $('#w-name').value.trim();
@@ -4573,7 +4701,7 @@ const A = {
       return;
     }
     const base = priceOf(W.t, W.d) + addonSum(), typed = Number($('#w-price').value);
-    const j = await api('ADD_QUEUE', { n, dr: W.dr, t: W.t, d: W.d, p: typed === base ? '' : Math.max(0, typed - addonSum()), note: $('#w-note').value.trim(), addons: W.addons, src: W.src, waitId: W.waitId });
+    const j = await api('ADD_QUEUE', { n, dr: W.dr, t: W.t, d: W.d, p: typed === base ? '' : Math.max(0, typed - addonSum()), note: $('#w-note').value.trim(), addons: W.addons, src: W.src, waitId: W.waitId, room: W.room || '' });
     closeSheet('sh-walk');
     const nq = findQ(j.out?.id);
     toast(j.offline ? `📤 บันทึกคิว ${n} ไว้ในเครื่อง (รอส่ง)` : `✓ ลงคิว ${n} กับ ${nq?.dr || ''} · เริ่มนวด ${nq?.time || ''}`, 'ok');
