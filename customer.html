@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#E9EAE6">
+<title>จองคิว · บ้านประคบทองไทยสปา</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#E9EAE6;--surface:#FAFAF8;--surface2:#F2F2EF;--line:rgba(40,32,26,.10);--line2:rgba(40,32,26,.18);--ink:#221C18;--ink2:#51483F;--muted:#6B6158;--gold:#8E5D00;--stain:#E3A21A;--stain-soft:#F3DEAA;--ok:#3D7A4B;--ok-soft:#E4EEE3;--bad:#B83A2A;--bad-soft:#F6E1DC;--r:14px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Anuphan,system-ui,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+.wrap{max-width:520px;margin:0 auto;padding:16px 16px calc(32px + env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;gap:12px;padding:8px 2px 14px}
+header img{width:46px;height:56px;object-fit:contain}
+header h1{font-size:18px;margin:0;line-height:1.25}
+header small{display:block;color:var(--muted);font-size:13px}
+header a{margin-left:auto;display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border:1px solid var(--line2);border-radius:999px;color:var(--ink);text-decoration:none;font-size:14px;background:var(--surface)}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:4px;gap:4px;margin-bottom:16px;position:sticky;top:8px;z-index:5}
+.tabs button{border:0;background:none;padding:10px 4px;border-radius:9px;font-weight:600;color:var(--muted);cursor:pointer}
+.tabs button.on{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:12px}
+h2{font-size:15px;margin:0 0 10px;color:var(--ink2);font-weight:600}
+.step{display:flex;align-items:center;gap:8px}
+.step i{font-style:normal;display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--ink);color:#fff;font-size:12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line2);background:var(--surface);border-radius:999px;padding:8px 14px;cursor:pointer;font-size:15px}
+.chip small{color:var(--muted);margin-left:4px}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.chip.on small{color:#E8DCC6}
+.chip:disabled{opacity:.38;cursor:not-allowed;text-decoration:line-through}
+.days{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.days::-webkit-scrollbar{display:none}
+.day{flex:0 0 62px;border:1px solid var(--line2);background:var(--surface);border-radius:12px;padding:8px 4px;text-align:center;cursor:pointer}
+.day b{display:block;font-size:20px;line-height:1.1}
+.day small{font-size:12px;color:var(--muted)}
+.day.on{background:var(--ink);color:#fff;border-color:var(--ink)}.day.on small{color:#E8DCC6}
+.slots{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.slots .chip{border-radius:10px;padding:9px 0;text-align:center}
+label.f{display:block;margin-bottom:12px}
+label.f span{display:block;font-size:14px;color:var(--ink2);margin-bottom:6px}
+.in{width:100%;border:1px solid var(--line2);background:#fff;border-radius:12px;padding:12px 14px;outline:none}
+.in:focus{border-color:var(--gold);box-shadow:0 0 0 3px var(--stain-soft)}
+.btn{display:flex;width:100%;align-items:center;justify-content:center;gap:8px;border:0;border-radius:12px;padding:14px;font-weight:600;cursor:pointer;background:var(--ink);color:#fff;font-size:16px}
+.btn.ghost{background:none;border:1px solid var(--line2);color:var(--ink)}
+.btn:disabled{opacity:.5}
+.sum{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:15px}
+.sum span{color:var(--muted)}
+.note{font-size:13.5px;color:var(--muted);margin:10px 2px 0}
+.err{background:var(--bad-soft);color:var(--bad);border-radius:12px;padding:10px 14px;margin:0 0 12px;font-size:14.5px}
+.okbox{text-align:center;padding:26px 16px}
+.okbox .ring{width:64px;height:64px;border-radius:50%;background:var(--ok);color:#fff;display:grid;place-items:center;margin:0 auto 12px;font-size:30px}
+.big{font-size:40px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
+.stat{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat .card{margin:0;text-align:center}
+.stat small{display:block;color:var(--muted);font-size:13px}
+.bar{height:8px;border-radius:8px;background:var(--surface2);overflow:hidden;margin:10px 0 6px}
+.bar i{display:block;height:100%;background:var(--stain);border-radius:8px}
+.row{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:600;white-space:nowrap}
+.p-wait{background:var(--stain-soft);color:var(--gold)}.p-ok{background:var(--ok-soft);color:var(--ok)}.p-no{background:var(--bad-soft);color:var(--bad)}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.muted{color:var(--muted)}
+.center{text-align:center}
+.spin{width:28px;height:28px;border:3px solid var(--line2);border-top-color:var(--gold);border-radius:50%;animation:sp 1s linear infinite;margin:18px auto}
+@keyframes sp{to{transform:rotate(360deg)}}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){.spin{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <img src="data:image/png;base64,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" alt="บ้านประคบทองไทยสปา">
+    <div><h1 id="shop">บ้านประคบทองไทยสปา</h1><small id="hours">กำลังโหลด…</small></div>
+    <a id="call" href="#" hidden>โทร</a>
+  </header>
+  <nav class="tabs" role="tablist">
+    <button class="on" data-tab="book" role="tab">จองคิว</button>
+    <button data-tab="queue" role="tab">คิวตอนนี้</button>
+    <button data-tab="me" role="tab">แต้มของฉัน</button>
+  </nav>
+
+  <section id="t-book">
+    <div id="b-closed" class="card center" hidden><b>ร้านปิดรับจองออนไลน์ชั่วคราว</b><p class="muted" style="margin:6px 0 0">กรุณาโทรจองกับร้านโดยตรง</p></div>
+    <div id="b-form">
+      <div class="card"><h2 class="step"><i>1</i>เลือกบริการ</h2><div class="chips" id="b-types"><div class="spin"></div></div>
+        <div class="chips" id="b-durs" style="margin-top:12px"></div></div>
+      <div class="card"><h2 class="step"><i>2</i>เลือกวัน</h2><div class="days" id="b-days"></div></div>
+      <div class="card"><h2 class="step"><i>3</i>หมอนวด</h2><div class="chips" id="b-drs"></div></div>
+      <div class="card"><h2 class="step"><i>4</i>เลือกเวลา</h2><div class="slots" id="b-slots"><div class="muted">เลือกบริการและวันก่อน</div></div>
+        <p class="note">เวลาที่ขีดฆ่า = ไม่ว่าง · เวลาจริงร้านจะยืนยันอีกครั้ง</p></div>
+      <div class="card"><h2 class="step"><i>5</i>ข้อมูลติดต่อ</h2>
+        <label class="f"><span>ชื่อ</span><input id="b-name" class="in" autocomplete="name" maxlength="40" placeholder="เช่น คุณสมศรี"></label>
+        <label class="f"><span>เบอร์โทร</span><input id="b-phone" class="in" inputmode="tel" autocomplete="tel" maxlength="12" placeholder="08xxxxxxxx"></label>
+        <label class="f"><span>หมายเหตุ (ถ้ามี)</span><input id="b-note" class="in" maxlength="120" placeholder="เช่น ปวดหลังมาก ขอนวดเบาๆ"></label>
+        <input id="b-hp" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <div id="b-sum" class="card" style="background:var(--surface2);margin:4px 0 12px" hidden></div>
+        <div id="b-err" class="err" hidden></div>
+        <button class="btn" id="b-send">ส่งคำขอจอง</button>
+        <p class="note">ร้านจะโทร/ส่งข้อความยืนยันนัดให้อีกครั้ง การจองยังไม่สมบูรณ์จนกว่าร้านยืนยัน</p>
+      </div>
+    </div>
+    <div id="b-done" class="card okbox" hidden>
+      <div class="ring">✓</div><b style="font-size:19px">ส่งคำขอจองแล้ว</b>
+      <p class="muted" id="b-done-t" style="margin:8px 0 18px"></p>
+      <button class="btn ghost" data-go="me">ดูสถานะการจอง</button>
+      <button class="btn ghost" id="b-again" style="margin-top:8px">จองเพิ่มอีกคิว</button>
+    </div>
+  </section>
+
+  <section id="t-queue" hidden>
+    <div class="card center"><small class="muted">ลูกค้ารอคิวอยู่</small><div class="big" id="q-wait">–</div><small class="muted">คน</small></div>
+    <div class="stat"><div class="card"><small>เวลารอโดยประมาณ</small><b id="q-mins" style="font-size:22px">–</b></div><div class="card"><small>หมอว่างตอนนี้</small><b id="q-free" style="font-size:22px">–</b></div></div>
+    <p class="note center" id="q-at"></p>
+  </section>
+
+  <section id="t-me" hidden>
+    <div class="card">
+      <label class="f" style="margin:0 0 12px"><span>เบอร์โทรที่ใช้กับร้าน</span><input id="m-phone" class="in" inputmode="tel" autocomplete="tel" maxlength="12" placeholder="08xxxxxxxx"></label>
+      <button class="btn" id="m-go">ดูแต้มและนัดของฉัน</button>
+    </div>
+    <div id="m-err" class="err" hidden></div>
+    <div id="m-out"></div>
+  </section>
+</div>
+<script>
+var SCRIPT_URL = "https://script.google.com/macros/s/AKfycbylXf_kfZmAo2qN2UTnF4NpIfUhadHRflMLr2CAkqOXLI8rlTnBTRoVtyYty_IX1MH6/exec";
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const baht = n => '฿' + Number(n || 0).toLocaleString('th-TH');
+const pad = n => String(n).padStart(2, '0');
+const isoOf = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const toMin = s => { const [h, m] = String(s).split(':').map(Number); return h * 60 + (m || 0); };
+const hm = m => `${pad(Math.floor(m / 60))}:${pad(m % 60)}`;
+const durL = d => d < 60 || d % 30 ? d + ' นาที' : (d / 60) + ' ชม.';
+const thDate = iso => new Date(iso + 'T00:00:00').toLocaleDateString('th-TH', { weekday: 'short', day: 'numeric', month: 'short' });
+const LS = k => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
+const LSset = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+async function get(q) { const r = await fetch(`${SCRIPT_URL}?${q}&t=${Date.now()}`); return r.json(); }
+async function post(body) { const r = await fetch(SCRIPT_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) }); return r.json(); }
+
+/* ───── tabs ───── */
+let tab = 'book', qTimer = 0;
+function go(t) {
+  tab = t;
+  $$('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
+  ['book', 'queue', 'me'].forEach(k => $('#t-' + k).hidden = k !== t);
+  clearInterval(qTimer);
+  if (t === 'queue') { loadQueue(); qTimer = setInterval(loadQueue, 30000); }
+  if (t === 'me' && $('#m-phone').value) loadMe();
+  try { history.replaceState(null, '', '#' + t); } catch (e) {}
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-tab],[data-go]'); if (b) go(b.dataset.tab || b.dataset.go); });
+
+/* ───── จองคิว ───── */
+const B = { info: null, t: '', d: 0, date: '', dr: '', time: '' };
+async function loadBook(date) {
+  const j = await get('mode=book' + (date ? '&date=' + date : ''));
+  if (!j.ok) throw new Error(j.msg || 'โหลดข้อมูลไม่ได้');
+  B.info = j;
+  $('#shop').textContent = j.shop.name + (j.shop.branch ? ' ' + j.shop.branch : '');
+  $('#hours').textContent = `เปิด ${j.open}–${j.close} น.`;
+  if (j.shop.phone) { $('#call').hidden = false; $('#call').href = 'tel:' + j.shop.phone.replace(/[^\d+]/g, ''); $('#call').textContent = 'โทร ' + j.shop.phone; }
+  $('#b-closed').hidden = j.on; $('#b-form').hidden = !j.on;
+  return j;
+}
+function renderTypes() {
+  const T = B.info.types;
+  $('#b-types').innerHTML = T.map(x => `<button class="chip ${x.k === B.t ? 'on' : ''}" data-t="${esc(x.k)}">${esc(x.n)}</button>`).join('') || '<span class="muted">ยังไม่มีบริการ</span>';
+  const cur = T.find(x => x.k === B.t);
+  $('#b-durs').innerHTML = cur ? cur.durs.map(x => `<button class="chip ${x.d === B.d ? 'on' : ''}" data-d="${x.d}">${durL(x.d)}<small>${baht(x.p)}</small></button>`).join('') : '';
+}
+function renderDays() {
+  const out = [], now = new Date();
+  for (let i = 0; i < 14; i++) { const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i), iso = isoOf(d); out.push(`<button class="day ${iso === B.date ? 'on' : ''}" data-day="${iso}"><small>${i === 0 ? 'วันนี้' : i === 1 ? 'พรุ่งนี้' : d.toLocaleDateString('th-TH', { weekday: 'short' })}</small><b>${d.getDate()}</b><small>${d.toLocaleDateString('th-TH', { month: 'short' })}</small></button>`); }
+  $('#b-days').innerHTML = out.join('');
+}
+function renderDrs() {
+  $('#b-drs').innerHTML = [`<button class="chip ${!B.dr ? 'on' : ''}" data-dr="">ไม่ระบุ (ร้านจัดให้)</button>`, ...B.info.drs.map(n => `<button class="chip ${n === B.dr ? 'on' : ''}" data-dr="${esc(n)}">${esc(n)}</button>`)].join('');
+}
+function slotFree(m) {
+  const busy = B.info.busy || [], e = m + B.d;
+  const over = b => toMin(b.s) < e && toMin(b.s) + b.d > m;
+  if (B.dr) return !busy.some(b => b.dr === B.dr && over(b));
+  const taken = busy.filter(over).length;
+  return taken < Math.max(1, B.info.drs.length);
+}
+function renderSlots() {
+  if (!B.t || !B.d || !B.date) { $('#b-slots').innerHTML = '<div class="muted" style="grid-column:1/-1">เลือกบริการและวันก่อน</div>'; return; }
+  const o = toMin(B.info.open), c = toMin(B.info.close), now = new Date(), isToday = B.date === isoOf(now), nowM = now.getHours() * 60 + now.getMinutes() + 30;
+  const out = [];
+  for (let m = o; m + B.d <= c; m += 30) { const dis = (isToday && m < nowM) || !slotFree(m); out.push(`<button class="chip ${hm(m) === B.time ? 'on' : ''}" data-time="${hm(m)}" ${dis ? 'disabled' : ''}>${hm(m)}</button>`); }
+  $('#b-slots').innerHTML = out.join('') || '<div class="muted" style="grid-column:1/-1">วันนี้เต็มแล้ว ลองเลือกวันอื่น</div>';
+  if (B.time && !out.some(x => x.includes(`data-time="${B.time}"`) && !x.includes('disabled'))) B.time = '';
+}
+function renderSum() {
+  const T = B.info.types.find(x => x.k === B.t), D = T && T.durs.find(x => x.d === B.d);
+  if (!T || !D || !B.date || !B.time) { $('#b-sum').hidden = true; return; }
+  $('#b-sum').hidden = false;
+  $('#b-sum').innerHTML = `<div class="sum"><span>บริการ</span><b>${esc(T.n)} ${durL(B.d)}</b><span>วันเวลา</span><b>${thDate(B.date)} ${B.time} น.</b><span>หมอนวด</span><b>${esc(B.dr || 'ร้านจัดให้')}</b><span>ราคา</span><b>${baht(D.p)}</b></div>`;
+}
+function renderBook() { renderTypes(); renderDays(); renderDrs(); renderSlots(); renderSum(); }
+async function pickDate(iso) {
+  B.date = iso; renderDays(); $('#b-slots').innerHTML = '<div class="spin" style="grid-column:1/-1"></div>';
+  try { await loadBook(iso); } catch (e) {}
+  renderSlots(); renderSum();
+}
+$('#t-book').addEventListener('click', e => {
+  const t = e.target.closest('[data-t]'), d = e.target.closest('[data-d]'), day = e.target.closest('[data-day]'), dr = e.target.closest('[data-dr]'), tm = e.target.closest('[data-time]');
+  if (t) { B.t = t.dataset.t; const T = B.info.types.find(x => x.k === B.t); B.d = T.durs.some(x => x.d === 60) ? 60 : T.durs[0].d; renderTypes(); renderSlots(); renderSum(); }
+  else if (d) { B.d = +d.dataset.d; renderTypes(); renderSlots(); renderSum(); }
+  else if (day) pickDate(day.dataset.day);
+  else if (dr) { B.dr = dr.dataset.dr; renderDrs(); renderSlots(); renderSum(); }
+  else if (tm && !tm.disabled) { B.time = tm.dataset.time; renderSlots(); renderSum(); }
+});
+function bErr(m) { $('#b-err').hidden = !m; $('#b-err').textContent = m || ''; }
+$('#b-send').addEventListener('click', async () => {
+  const name = $('#b-name').value.trim(), phone = $('#b-phone').value.replace(/\D/g, '');
+  if (!B.t || !B.d) return bErr('เลือกบริการก่อน');
+  if (!B.date || !B.time) return bErr('เลือกวันและเวลา');
+  if (!name) return bErr('ใส่ชื่อ');
+  if (!/^0\d{9}$/.test(phone)) return bErr('เบอร์โทร 10 หลัก ขึ้นต้นด้วย 0');
+  bErr(''); const btn = $('#b-send'); btn.disabled = true; btn.textContent = 'กำลังส่ง…';
+  try {
+    const j = await post({ action: 'BOOK_REQ', n: name, phone, date: B.date, time: B.time, t: B.t, d: B.d, dr: B.dr, note: $('#b-note').value.trim(), hp: $('#b-hp').value });
+    if (!j.ok) throw new Error(j.msg || 'ส่งไม่สำเร็จ');
+    LSset('pk_phone', phone); LSset('pk_name', name); $('#m-phone').value = phone;
+    $('#b-done-t').textContent = `${thDate(B.date)} ${B.time} น. · ร้านจะติดต่อยืนยันทางเบอร์ ${phone.slice(0, 3)}-xxx-${phone.slice(6)}`;
+    $('#b-form').hidden = true; $('#b-done').hidden = false; window.scrollTo(0, 0);
+  } catch (e) { bErr(e.message); }
+  finally { btn.disabled = false; btn.textContent = 'ส่งคำขอจอง'; }
+});
+$('#b-again').addEventListener('click', () => { B.time = ''; $('#b-done').hidden = true; $('#b-form').hidden = false; pickDate(B.date); });
+
+/* ───── คิวตอนนี้ ───── */
+async function loadQueue() {
+  try {
+    const j = await get('mode=status'); if (!j.ok) return;
+    $('#q-wait').textContent = j.waiting;
+    $('#q-mins').textContent = j.free > 0 && !j.waiting ? 'ไม่ต้องรอ' : (j.mins ? '~' + j.mins + ' นาที' : '–');
+    $('#q-free').textContent = j.free + ' คน';
+    $('#q-at').textContent = 'อัปเดต ' + new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' }) + ' · รีเฟรชเองทุก 30 วินาที';
+  } catch (e) { $('#q-at').textContent = 'ต่อเน็ตไม่ได้ ลองใหม่อีกครั้ง'; }
+}
+
+/* ───── แต้มของฉัน ───── */
+async function loadMe() {
+  const phone = $('#m-phone').value.replace(/\D/g, '');
+  $('#m-err').hidden = true;
+  if (!/^0\d{9}$/.test(phone)) { $('#m-err').hidden = false; $('#m-err').textContent = 'เบอร์โทร 10 หลัก ขึ้นต้นด้วย 0'; return; }
+  $('#m-out').innerHTML = '<div class="spin"></div>';
+  try {
+    const j = await get('mode=me&phone=' + phone);
+    if (!j.ok) throw new Error(j.msg || 'ดูข้อมูลไม่ได้');
+    LSset('pk_phone', phone);
+    const out = [];
+    if (j.pts) {
+      const need = Math.max(0, j.pts.redeem - j.pts.bal), pct = Math.min(100, j.pts.bal / j.pts.redeem * 100);
+      out.push(`<div class="card"><h2>แต้มสะสม ${esc(j.phone)}</h2><div class="big">${j.pts.bal.toLocaleString('th-TH')} <small style="font-size:16px;font-weight:500" class="muted">แต้ม</small></div>
+        <div class="bar"><i style="width:${pct}%"></i></div>
+        <div class="muted" style="font-size:14px">${need ? `อีก ${need} แต้ม แลกส่วนลด ${baht(j.pts.value)}` : `แลกส่วนลด ${baht(j.pts.value)} ได้แล้ว บอกพนักงานตอนจ่ายเงิน`}</div>
+        <p class="note">ทุก ${baht(j.pts.per)} ได้ 1 แต้ม · บอกเบอร์โทรตอนจ่ายเงินทุกครั้ง</p></div>`);
+    }
+    out.push(`<div class="stat" style="margin-bottom:12px"><div class="card"><small>มาใช้บริการ</small><b style="font-size:22px">${j.visits} ครั้ง</b></div><div class="card"><small>ครั้งล่าสุด</small><b style="font-size:17px">${j.last ? new Date(j.last).toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: '2-digit' }) : '–'}</b></div></div>`);
+    const rows = [...j.bk.map(b => ({ ...b, st: 'bk' })), ...j.req.filter(r => r.st !== 'ok')].sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+    out.push(`<div class="card"><h2>นัดของฉัน</h2>${rows.length ? rows.map(r => `<div class="row"><div><b>${thDate(r.date)} ${esc(r.time)} น.</b><div class="muted" style="font-size:14px">${esc(r.t)} ${durL(r.d)}${r.dr ? ' · ' + esc(r.dr) : ''}</div></div><span class="pill ${r.st === 'bk' ? 'p-ok' : r.st === 'no' ? 'p-no' : 'p-wait'}">${r.st === 'bk' ? 'ยืนยันแล้ว' : r.st === 'no' ? 'ไม่สะดวก โทรคุยกับร้าน' : 'รอร้านยืนยัน'}</span></div>`).join('') : '<div class="muted">ยังไม่มีนัด</div>'}
+      <button class="btn ghost" data-go="book" style="margin-top:12px">จองคิวใหม่</button></div>`);
+    $('#m-out').innerHTML = out.join('');
+  } catch (e) { $('#m-out').innerHTML = ''; $('#m-err').hidden = false; $('#m-err').textContent = e.message; }
+}
+$('#m-go').addEventListener('click', loadMe);
+$('#m-phone').addEventListener('keydown', e => { if (e.key === 'Enter') loadMe(); });
+
+/* ───── start ───── */
+(async () => {
+  $('#b-phone').value = LS('pk_phone'); $('#b-name').value = LS('pk_name'); $('#m-phone').value = LS('pk_phone');
+  B.date = isoOf(new Date());
+  try { await loadBook(B.date); renderBook(); }
+  catch (e) { $('#b-types').innerHTML = `<div class="err" style="width:100%">โหลดข้อมูลร้านไม่ได้ ลองรีเฟรชอีกครั้ง</div>`; }
+  const h = (location.hash || '').slice(1); if (['queue', 'me'].includes(h)) go(h);
+})();
+</script>
+</body>
+</html>

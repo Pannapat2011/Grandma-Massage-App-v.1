@@ -992,6 +992,21 @@ details.form>summary span{color:var(--ink)}
 .bk-row:first-child{border-top:0}
 .bk-row>div{flex:1;min-width:0}
 .bk-row small{display:block;color:var(--muted)}
+
+/* v6.3 แต้ม / คำขอจอง / ลูกค้าหาย */
+.pt-box{display:grid;gap:8px;margin:0 0 14px}
+.pt-box .inline-add{padding:0}
+.pt-info{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;border-radius:var(--rs);background:var(--gold-soft);font-size:14px}
+.pt-info b{font-size:16px}
+.field-row{display:flex;gap:10px;align-items:center;margin:6px 0;font-size:14px}
+.bkr{padding:12px 0;border-top:1px solid var(--line)}
+.bkr:first-of-type{border-top:0}
+.bkr-top{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.bkr .btn-row{margin:10px 0 0}
+.wb-row{display:flex;gap:10px;align-items:center;padding:12px 14px;border-top:1px solid var(--line)}
+.wb-row:first-child{border-top:0}
+.wb-row>div{flex:1;min-width:0}
+.wb-row small{display:block;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -1106,6 +1121,7 @@ details.form>summary span{color:var(--ink)}
     <section class="view" id="v-home">
       <div id="sysbars"></div>
       <div id="unpaid-alert" class="alert" data-act="go" data-tab="pay" hidden></div>
+      <div id="bkr-alert" class="alert" data-act="go" data-tab="booking" hidden></div>
       <div class="hero">
         <div class="hero-top"><span>รายรับวันนี้</span><span id="hero-date"></span></div>
         <div class="hero-amt num" id="k-income">฿0</div>
@@ -1131,7 +1147,7 @@ details.form>summary span{color:var(--ink)}
       <div id="home-wait"></div>
       <div class="sec-head"><h3>หมอนวด</h3><button class="link" data-act="go" data-tab="staff">จัดการ</button></div>
       <div id="staff-board" class="staff-grid"></div>
-      <div class="sec-head"><h3>นัดหมายวันนี้</h3><button class="link" data-act="go" data-tab="booking">ดูทั้งหมด</button></div>
+      <div class="sec-head"><h3>นัดหมายวันนี้</h3><span><button class="link" data-act="lineToday">ส่งงานวันนี้ทาง LINE</button> · <button class="link" data-act="go" data-tab="booking">ดูทั้งหมด</button></span></div>
       <div id="home-bk"></div>
     </section>
 
@@ -1160,6 +1176,7 @@ details.form>summary span{color:var(--ink)}
     <!-- BOOKING -->
     <section class="view" id="v-booking" hidden>
       <div class="page-head"><h2>จองคิวล่วงหน้า</h2></div>
+      <div id="bkr-box"></div>
       <div class="card form">
         <div class="grid2">
           <label class="field"><span>เบอร์โทร</span><input id="bk-phone" class="input" type="tel" inputmode="tel" placeholder="08x-xxx-xxxx" autocomplete="off"></label>
@@ -1196,6 +1213,7 @@ details.form>summary span{color:var(--ink)}
         <button class="card mtile owner-only" data-act="go" data-tab="insights"><span class="mt-ic" style="--c:var(--gold)"><i class="ic" data-ic="spark"></i></span><b>อินไซต์อัจฉริยะ</b><small>พยากรณ์ ช่วงพีค ลูกค้าหาย</small></button>
         <button class="card mtile" data-act="go" data-tab="money"><span class="mt-ic" style="--c:var(--ok)"><i class="ic" data-ic="wallet"></i></span><b>การเงิน</b><small>รายจ่าย ปิดกะ กำไร ค่ามือ</small></button>
         <button class="card mtile owner-only" data-act="go" data-tab="guard"><span class="mt-ic" style="--c:var(--bad)"><i class="ic" data-ic="shield"></i></span><b>ศูนย์กันโกง</b><small>ความเสี่ยง วินัย บันทึกแก้ไข</small></button>
+        <button class="card mtile" data-act="go" data-tab="winback"><span class="mt-ic" style="--c:var(--gold)"><i class="ic" data-ic="users"></i></span><b>ลูกค้าหาย</b><small>ชวนกลับ + คูปอง + วัดผล</small></button>
         <button class="card mtile" data-act="go" data-tab="stock"><span class="mt-ic" style="--c:var(--info)"><i class="ic" data-ic="box"></i></span><b>สต็อกของใช้</b><small>ตัดอัตโนมัติ เตือนใกล้หมด</small></button>
         <button class="card mtile" data-act="stQR"><span class="mt-ic" style="--c:var(--ok)"><i class="ic" data-ic="qr"></i></span><b>QR ดูคิว (ลูกค้า)</b><small>ลูกค้าสแกนดูเวลารอเอง</small></button>
         <button class="card mtile" data-act="go" data-tab="guide"><span class="mt-ic" style="--c:var(--info)"><i class="ic" data-ic="list"></i></span><b>คู่มือการใช้งาน</b><small>สำหรับพนักงานใหม่</small></button>
@@ -1267,6 +1285,7 @@ details.form>summary span{color:var(--ink)}
       <div class="owner-only">
         <div class="sec-head"><h3>กำไรเดือนนี้</h3></div>
         <div id="money-month"></div>
+        <button class="btn btn-block" data-act="lineMonth" style="margin-top:12px">ส่งสรุปยอดเดือนนี้ทาง LINE</button>
         <div class="sec-head"><h3>เทียบและแนวโน้ม</h3></div>
         <div id="money-dash"></div>
         <div class="sec-head"><h3>ค่ามือรายงวด</h3></div>
@@ -1304,6 +1323,15 @@ details.form>summary span{color:var(--ink)}
     </section>
 
     <!-- STOCK -->
+    <section class="view" id="v-winback" hidden>
+      <div class="page-head"><button class="icon-btn" data-act="go" data-tab="more" aria-label="กลับ"><i class="ic" data-ic="back"></i></button><h2>ลูกค้าหาย</h2><button class="icon-btn" data-act="wbReload" aria-label="โหลดใหม่"><i class="ic" data-ic="refresh"></i></button></div>
+      <p class="muted sm" style="margin:-8px 2px 12px">ลูกค้าที่ไม่ได้มานาน · ส่งข้อความชวนกลับทาง LINE พร้อมคูปองใช้ครั้งเดียว แล้วดูว่าใครกลับมา</p>
+      <div id="wb-res"></div>
+      <div class="seg" id="wb-seg" style="margin:4px 0 10px"><button data-act="wbB" data-b="30" class="on">30–59 วัน</button><button data-act="wbB" data-b="60">60–89 วัน</button><button data-act="wbB" data-b="90">90 วันขึ้นไป</button></div>
+      <label class="muted sm" style="display:flex;gap:8px;align-items:center;margin:0 2px 10px"><input type="checkbox" id="wb-reg" checked> เฉพาะลูกค้าประจำ (มา 2 ครั้งขึ้นไป)</label>
+      <div id="wb-list" class="card list"></div>
+    </section>
+
     <section class="view" id="v-stock" hidden>
       <div class="page-head"><button class="icon-btn" data-act="go" data-tab="more" aria-label="กลับ"><i class="ic" data-ic="back"></i></button><h2>สต็อกของใช้</h2><button class="btn btn-sm owner-only" data-act="stockEdit">แก้รายการ</button></div>
       <p class="muted sm" style="margin:-6px 2px 12px">ระบบตัดของให้เองทุกครั้งที่ลงคิว ตามปริมาณที่ตั้งไว้ต่อ 60 นาที · ต่ำกว่าขั้นต่ำจะเด้งแจ้งเตือน</p>
@@ -1531,6 +1559,18 @@ details.form>summary span{color:var(--ink)}
       <div data-cat="cust" class="set-group"><h4>เป้ายอดขาย · โปรโมชัน · รีวิว</h4>
         <div class="card form">
           <label class="field"><span>เป้ายอดขายเดือนนี้ (บาท)</span><input id="set-goal" class="input num" type="number" inputmode="numeric" placeholder="เช่น 150000"></label>
+          <div class="sub-label">หน้าลูกค้า (จองออนไลน์ · ดูคิว · ดูแต้ม)</div>
+          <label class="field-row"><input type="checkbox" id="set-bookon"> <span>เปิดรับจองออนไลน์ (คำขอต้องให้แคชเชียร์กดยืนยันก่อน)</span></label>
+          <div class="inline-add" style="padding:0;margin:8px 0 6px"><input id="set-custurl" class="input" readonly><button class="btn" data-act="custCopy">คัดลอก</button></div>
+          <div class="btn-row" style="margin:0 0 14px"><button class="btn grow" data-act="custOpen">เปิดหน้าลูกค้า</button><button class="btn grow" data-act="custQr">QR ติดหน้าร้าน</button></div>
+          <div class="sub-label">แต้มสะสม</div>
+          <label class="field-row"><input type="checkbox" id="set-pt-on"> <span>เปิดระบบแต้ม</span></label>
+          <div class="grid3">
+            <label class="field"><span>ทุกกี่บาท = 1 แต้ม</span><input id="set-pt-per" class="input num" type="number" inputmode="numeric"></label>
+            <label class="field"><span>ครบกี่แต้มแลกได้</span><input id="set-pt-redeem" class="input num" type="number" inputmode="numeric"></label>
+            <label class="field"><span>แลกลดกี่บาท</span><input id="set-pt-value" class="input num" type="number" inputmode="numeric"></label>
+          </div>
+          <label class="field"><span>คูปองชวนลูกค้าเก่ากลับ: มูลค่า (บาท) · 0 = ไม่แนบคูปอง</span><input id="set-wbc" class="input num" type="number" inputmode="numeric"></label>
           <div class="sub-label" id="bonus-set">โบนัสหมอ (คิดรายเดือน)</div>
           <label class="field"><span>นับจาก</span><select id="set-bonus-by" class="input"><option value="rev">ยอดนวด (ราคาบริการของคิวที่หมอนวด)</option><option value="jobs">จำนวนคิวที่นวด</option></select></label>
           <label class="field"><span>ขั้นบันได บรรทัดละขั้น: ยอดที่ต้องถึง = โบนัส (บาท)</span><textarea id="set-bonus-tiers" class="input num" rows="3" placeholder="20000=300&#10;35000=700&#10;50000=1200"></textarea></label>
@@ -1613,7 +1653,7 @@ details.form>summary span{color:var(--ink)}
         </div>
       </div>
       </div>
-      <p class="muted sm center" style="margin-top:24px">ประคบทอง Spa System v6.2</p>
+      <p class="muted sm center" style="margin-top:24px">ประคบทอง Spa System v6.3</p>
     </section>
   </main>
 </div>
@@ -1668,6 +1708,11 @@ details.form>summary span{color:var(--ink)}
   <div class="grab"></div>
   <div class="sh-head"><h2>รับชำระเงิน</h2><button class="icon-btn" data-act="close" aria-label="ปิด"><i class="ic" data-ic="x"></i></button></div>
   <div id="p-sum" class="summary-box"></div>
+  <div class="pt-box" id="p-pt">
+    <div class="inline-add"><input id="p-ptphone" class="input num" inputmode="tel" maxlength="12" placeholder="เบอร์ลูกค้า สะสมแต้ม" autocomplete="off"><button class="btn" data-act="ptFind">สะสมแต้ม</button></div>
+    <div id="p-ptinfo"></div>
+    <div class="inline-add"><input id="p-cpn" class="input" maxlength="12" placeholder="โค้ดคูปอง (ถ้ามี)" autocomplete="off" style="text-transform:uppercase"><button class="btn" data-act="cpnApply">ใช้คูปอง</button></div>
+  </div>
   <div class="amt-box"><span class="cur">฿</span><input id="p-amt" class="num" type="number" inputmode="numeric" min="0"></div>
   <div class="seg" id="p-seg">
     <button data-act="pm" data-pm="gw" id="p-seg-gw" hidden>QR อัตโนมัติ</button>
@@ -1702,7 +1747,7 @@ details.form>summary span{color:var(--ink)}
   <div class="sh-head"><h2>ใบเสร็จ</h2><button class="icon-btn" data-act="close" aria-label="ปิด"><i class="ic" data-ic="x"></i></button></div>
   <div id="rc-body"></div>
   <div id="rc-qr" class="rc-qr"></div>
-  <div class="btn-row" style="margin-top:12px"><button class="btn grow" data-act="rcShare">ส่งเป็นรูป</button><button class="btn grow" data-act="nextBk">นัดครั้งหน้า</button></div>
+  <div class="btn-row" style="margin-top:12px"><button class="btn grow" data-act="rcShare">ส่งเป็นรูป</button><button class="btn grow" data-act="lineReceipt">ส่งทาง LINE</button><button class="btn grow" data-act="nextBk">นัดครั้งหน้า</button></div>
   <div class="btn-row" style="margin-top:10px"><button class="btn btn-ghost grow" data-act="close">เสร็จ</button><button class="btn btn-primary grow" data-act="print"><i class="ic" data-ic="print"></i>พิมพ์</button></div>
 </div></div>
 
@@ -1962,6 +2007,7 @@ details.form>summary span{color:var(--ink)}
   <div class="grab"></div>
   <div class="sh-head"><h2>ปิดยอดเรียบร้อย 🌙</h2><button class="icon-btn" data-act="close" aria-label="ปิด"><i class="ic" data-ic="x"></i></button></div>
   <div id="sum-body"></div>
+  <button class="btn btn-block" data-act="lineDay" style="margin-top:12px">ส่งสรุปเข้ากลุ่ม LINE เจ้าของ</button>
   <button class="btn btn-primary btn-block" data-act="close" style="margin-top:16px">เสร็จ</button>
 </div></div>
 
@@ -2907,7 +2953,7 @@ function go(t) {
   tab = t;
   $$('.view').forEach(v => v.hidden = v.id !== 'v-' + t);
   if (S && token && S.role === 'cashier' && ['insights', 'guard', 'settings'].includes(t)) { t = tab = 'home'; $$('.view').forEach(v => v.hidden = v.id !== 'v-home'); toast('เมนูนี้สำหรับเจ้าของร้าน', 'warn'); }
-  const navTab = ['settings', 'money', 'guard', 'stock', 'guide', 'selftest'].includes(t) ? 'more' : t;
+  const navTab = ['settings', 'money', 'guard', 'stock', 'guide', 'selftest', 'winback'].includes(t) ? 'more' : t;
   $$('.nav-item').forEach(b => b.classList.toggle('on', b.dataset.tab === navTab || (navTab === 'booking' && b.dataset.tab === 'more' && innerWidth < 960)));
   window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
   if (t === 'members') pull(true);
@@ -2917,6 +2963,7 @@ function go(t) {
   if (t === 'money') { renderMoney(); loadHistory(); if (!$('#ex-month').value) { const d = new Date(now()); $('#ex-month').value = `${d.getFullYear()}-${pad(d.getMonth() + 1)}`; } }
   if (t === 'guard') { renderGuard(); loadGuard(true); loadHistory(); }
   if (t === 'stock') { renderStock(); }
+  if (t === 'winback') { renderWb(); loadWb(); if (!members.length) pull(true); }
   if (t === 'guide') renderGuide();
   if (t === 'selftest') renderSelfTest();
   if (t === 'insights') loadSummary();
@@ -3060,6 +3107,8 @@ function renderApp() {
   ua.hidden = !doneUnpaid.length;
   if (doneUnpaid.length) ua.innerHTML = `${ic('wallet', 22)}<span class="grow">มีลูกค้านวดเสร็จแต่ยังไม่จ่าย ${doneUnpaid.length} คิว · ${baht(sum(doneUnpaid))}</span>${ic('chev', 18)}`;
   $('#staff-board').innerHTML = staffOrder(S.drs || []).map(d => staffCard(d, true)).join('') || empty('ยังไม่มีพนักงาน — เพิ่มได้ที่ เมนู › จัดการพนักงาน', '👥');
+  const br = (S.bkReq || []).filter(r => r.st === 'pending'), bra = $('#bkr-alert');
+  if (bra) { bra.hidden = !br.length; if (br.length) bra.innerHTML = `${ic('cal', 22)}<span class="grow">มีคำขอจองออนไลน์รอยืนยัน ${br.length} รายการ</span>${ic('chev', 18)}`; }
   const tb = todayBookings();
   $('#home-bk').innerHTML = tb.length ? tb.map(b => bookingRow(b, true)).join('') : empty('ไม่มีนัดหมายวันนี้', '📅');
   $('#bd-queue').textContent = st.active || '';
@@ -3121,6 +3170,7 @@ function renderPayList() {
 }
 
 function renderBookings() {
+  renderBkReq();
   const today = todayISO();
   const bk = (S.bk || []).slice().sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
   $('#bk-count').textContent = bk.length ? `${bk.length} รายการ` : '';
@@ -3265,6 +3315,7 @@ function openPay(id) {
   $('#p-seg [data-pm=voucher]').hidden = q.kind === 'gift';
   $('#p-seg-gw').hidden = !S.gwCfg?.on;
   fillPayBrd();
+  ptReset(q);
   renderPay();
   openSheet('sh-pay');
   castSoon(0);
@@ -3834,6 +3885,8 @@ function fillSettings() {
   $('#ck-open').value = (c.checklists?.open || []).join('\n'); $('#ck-close').value = (c.checklists?.close || []).join('\n');
   $('#src-edit').value = (c.sources || []).join('\n'); $('#bk-msg').value = c.bkMsg || '';
   $('#set-bigui').checked = localStorage.getItem('spa_bigui') === '1';
+  const pc = c.points || {}; $('#set-pt-on').checked = pc.on !== false; $('#set-pt-per').value = pc.per || 100; $('#set-pt-redeem').value = pc.redeem || 50; $('#set-pt-value').value = pc.value || 100;
+  $('#set-wbc').value = c.wbCoupon != null ? c.wbCoupon : 100; $('#set-bookon').checked = c.bookOnline !== false; $('#set-custurl').value = custUrl();
   $('#set-bonus-by').value = c.bonus?.by === 'jobs' ? 'jobs' : 'rev'; $('#set-bonus-tiers').value = (c.bonus?.tiers || []).map(t => `${t.at}=${t.b}`).join('\n'); $('#set-bonus-team').value = c.bonus?.team || '';
   $('#set-goal').value = c.goal?.month || ''; $('#set-promos').value = (c.promos || []).join('\n'); $('#set-review').value = c.shop?.review || ''; $('#set-winback').value = c.winback || '';
 }
@@ -4353,7 +4406,8 @@ function renderPayroll() {
   const tot = PR.reduce((a, o) => a + o.net, 0);
   el.innerHTML = PR.length ? `<div class="table-wrap"><table class="tbl"><thead><tr><th>พนักงาน</th><th>คิว</th><th>ชม.</th><th>ค่ามือ</th><th>เบิกแล้ว</th><th>รับสุทธิ</th></tr></thead><tbody>${PR.map(o => `<tr><td><b>${esc(o.dr)}</b>${o.tips ? `<div class="muted sm">ทิป ${baht(o.tips)} (ได้ตรง)</div>` : ''}</td><td>${o.jobs}</td><td>${(o.mins / 60).toFixed(1)}</td><td>${baht(o.comm)}</td><td class="${o.adv ? 'neg' : ''}">${o.adv ? '−' + baht(o.adv) : '-'}</td><td><b>${baht(o.net)}</b></td></tr>`).join('')}</tbody></table></div>
     <div class="big-total"><span>ต้องจ่ายรวม</span><span class="num">${baht(tot)}</span></div>
-    <div class="btn-row" style="margin-top:12px"><button class="btn grow" data-act="printPayroll">พิมพ์สลิป</button><button class="btn btn-primary grow" data-act="publishSlips">ส่งสลิปเข้าแอปพนักงาน</button></div>`
+    <div class="btn-row" style="margin-top:12px"><button class="btn grow" data-act="printPayroll">พิมพ์สลิป</button><button class="btn btn-primary grow" data-act="publishSlips">ส่งสลิปเข้าแอปพนักงาน</button></div>
+    <div class="sub-label" style="margin-top:14px">ส่งสลิปทาง LINE ทีละคน</div><div class="chips">${PR.map((o, i) => `<button class="chip" data-act="lineSlip" data-i="${i}">${esc(o.dr)}</button>`).join('')}</div>`
     : '<div class="muted sm">ไม่มีงานในช่วงวันที่เลือก</div>';
 }
 function prLabel() { const [f, t] = prRange(); return `${thaiDate(f)} – ${thaiDate(t)}`; }
@@ -5209,6 +5263,7 @@ const A = {
       const smartEod = eodInsight();
       const j = await api('END_OF_DAY');
       const s = j.out?.summary || {};
+      LAST_EOD = s;
       $('#sum-body').innerHTML = `<div class="hero" style="margin-bottom:12px"><div class="hero-top"><span>รายรับรวม</span><span>${esc(s.date || '')}</span></div><div class="hero-amt num">${baht(s.income)}</div><div class="hero-split"><span>สแกน<b class="num">${baht(s.qr)}</b></span><span>เงินสด<b class="num">${baht(s.cash)}</b></span></div></div>
         <div class="card list"><div class="row"><span>คิวนวด</span><b class="num">${s.jobs || 0}</b></div><div class="row"><span>ตัดคอร์ส</span><b class="num">${s.course || 0}</b></div><div class="row"><span>ค้างชำระ</span><b class="num ${s.unpaid ? 'bad' : ''}">${baht(s.unpaid)}</b></div><div class="row"><span>ค่ามือรวม</span><b class="num">${baht(s.commTotal)}</b></div>
         ${Object.entries(s.comm || {}).map(([n, v]) => `<div class="row"><span class="muted">· ${esc(n)}</span><span class="num">${baht(v)}</span></div>`).join('')}</div>${smartEod}`;
@@ -5486,7 +5541,7 @@ Object.assign(A, {
   saveGrowth: (_, btn) => run(btn, async () => {
     const sh = S.cfg?.shop || {};
     const tiers = $('#set-bonus-tiers').value.split('\n').map(l => l.replace(/[,\s฿บาท]/g, '').split(/[=:]/)).filter(x => x.length === 2 && +x[0] > 0 && +x[1] > 0).map(x => ({ at: +x[0], b: +x[1] }));
-    await api('SET_CONFIG', { bonus: { by: $('#set-bonus-by').value, tiers, team: $('#set-bonus-team').value }, goal: { month: $('#set-goal').value }, promos: $('#set-promos').value, winback: $('#set-winback').value, shop: { name: sh.name, branch: sh.branch, phone: sh.phone, review: $('#set-review').value.trim() } });
+    await api('SET_CONFIG', { points: { on: $('#set-pt-on').checked, per: $('#set-pt-per').value, redeem: $('#set-pt-redeem').value, value: $('#set-pt-value').value }, wbCoupon: $('#set-wbc').value, bookOnline: $('#set-bookon').checked, bonus: { by: $('#set-bonus-by').value, tiers, team: $('#set-bonus-team').value }, goal: { month: $('#set-goal').value }, promos: $('#set-promos').value, winback: $('#set-winback').value, shop: { name: sh.name, branch: sh.branch, phone: sh.phone, review: $('#set-review').value.trim() } });
     toast('บันทึกแล้ว', 'ok');
   })
 });
@@ -5621,6 +5676,193 @@ Object.assign(A, {
     toast('กู้คืนแล้ว: ' + (j.out?.restored || []).join(' · ') + ' · สภาพก่อนกู้ถูกสำรองไว้ด้วย', 'ok');
   })
 });
+
+
+/* ═════════ v6.2 ส่งทาง LINE (ไม่ต้องมี LINE OA): คัดลอกข้อความ + เปิดแอป LINE ให้เลือกแชท/กลุ่มแล้วกดส่ง ═════════ */
+async function lineSend(text, title = 'ส่งทาง LINE') {
+  try { await Promise.race([navigator.clipboard.writeText(text), new Promise(r => setTimeout(r, 800))]); } catch (e) {}   // บางเครื่องถามสิทธิ์ค้าง ไม่รอเกิน 0.8 วิ
+  if (!await confirmDlg({ icon: '💬', title: title + ' (คัดลอกข้อความแล้ว)', msg: text, ok: 'เปิด LINE', tone: 'ok' })) return;
+  window.open('https://line.me/R/msg/text/?' + encodeURIComponent(text), '_blank');
+}
+const shopN = () => (S.cfg?.shop?.name || 'ร้าน') + (S.cfg?.shop?.branch ? ' ' + S.cfg.shop.branch : '');
+const dateTH = (ms = now()) => new Date(ms).toLocaleDateString('th-TH', { weekday: 'short', day: 'numeric', month: 'short', year: '2-digit' });
+function monthLine(day) {
+  if (!HI.at) return '';
+  // วันก่อนหน้าในเดือนนี้ (จากประวัติ) + ยอดวันนี้จากสรุปปิดยอด (หลังปิดยอด คิววันนี้ถูกล้างออกจากหน้าจอแล้ว)
+  const d = new Date(now()), m0 = monStart(d.getFullYear(), d.getMonth()), p = profitOf(m0, Math.max(m0, dayStart())), goal = Number(S.cfg?.goal?.month) || 0;
+  const inc = p.inc + (Number(day.income) || 0), profit = p.profit + (Number(day.profit != null ? day.profit : (day.income || 0) - (day.commTotal || 0) - (day.exp || 0)) || 0);
+  return `\nเดือนนี้ถึงวันนี้: รายรับ ${baht(inc)} · กำไร ${bahtS(profit)}` + (goal ? ` · ${Math.floor(inc / goal * 100)}% ของเป้า ${baht(goal)}` : '');
+}
+function dayText(s) {
+  const L = [`🌙 สรุปยอด ${shopN()}`, dateTH(), '',
+    `รายรับ ${baht(s.income)} (โอน ${baht(s.qr)} · เงินสด ${baht(s.cash)})`,
+    `คิวนวด ${s.jobs || 0}${s.course ? ` · ตัดคอร์ส ${s.course}` : ''}`,
+    `ค่ามือหมอ ${baht(s.commTotal || 0)} · รายจ่าย ${baht(s.exp || 0)}`,
+    `กำไรสุทธิ ${bahtS((s.profit != null ? s.profit : (s.income || 0) - (s.commTotal || 0) - (s.exp || 0)))}`];
+  if (s.unpaid) L.push(`⚠️ ค้างชำระ ${baht(s.unpaid)}`);
+  const cm = Object.entries(s.comm || {}); if (cm.length) L.push('', 'ค่ามือรายคน: ' + cm.map(([n, v]) => `${n} ${baht(v)}`).join(' · '));
+  const m = monthLine(s); if (m) L.push(m);
+  return L.join('\n');
+}
+function receiptText(q) {
+  const pm = q.pm === 'qr' ? 'สแกนโอน' : q.pm === 'voucher' ? 'บัตรของขวัญ' : q.pm === 'course' ? 'ตัดคอร์ส' : 'เงินสด';
+  const svc = q.kind === 'svc' || q.kind === 'course' ? `${tName(q.t)} ${durLabel(q.d)}` : String(q.t || '');
+  const u = receiptUrl(q);
+  return [`🧾 ใบเสร็จ ${shopN()}`, dateTH(q.paidAt || q.startTime || now()), '', `คุณ${cleanName(q.n).replace(/^คุณ\s*/, '')}`, `${svc}${q.dr && q.dr !== '-' ? ' · หมอ' + q.dr : ''}`,
+    `ยอดชำระ ${baht(q.p)} (${q.paid ? pm : 'ยังไม่ชำระ'})`, u ? `\nดูใบเสร็จ: ${u}` : '', `\nขอบคุณที่ใช้บริการค่ะ 🙏${S.cfg?.shop?.phone ? '\nโทร ' + S.cfg.shop.phone : ''}`].filter(x => x !== '').join('\n');
+}
+function slipText(o) {
+  return [`💰 สลิปค่ามือ ${shopN()}`, `${o.dr} · ${prLabel()}`, '', `งาน ${o.jobs} คิว · ${(o.mins / 60).toFixed(1)} ชม.`, `ค่ามือ ${baht(o.comm)}`, o.adv ? `หักเบิกแล้ว −${baht(o.adv)}` : '', o.tips ? `ทิป (รับไปแล้ว) ${baht(o.tips)}` : '', `รับสุทธิ ${baht(o.net)}`].filter(Boolean).join('\n');
+}
+function todayText() {
+  const iso = todayISO(), bk = (S.bk || []).filter(b => b.date === iso).sort((a, b) => toMin(a.time) - toMin(b.time));
+  const off = (S.leaves || []).filter(l => l.st === 'ok' && l.from <= iso && l.to >= iso).map(l => l.dr);
+  const on = (S.drs || []).filter(x => x.in).map(x => x.n);
+  const L = [`📋 งานวันนี้ ${shopN()}`, dateTH(), ''];
+  L.push(bk.length ? `นัดหมาย ${bk.length} คิว:` : 'ยังไม่มีนัดหมายวันนี้');
+  bk.forEach(b => L.push(`• ${b.time} ${b.n} — ${tName(b.t)} ${durLabel(b.d)}${b.dr ? ' · หมอ' + b.dr : ''}`));
+  L.push('', on.length ? `เข้างานแล้ว: ${on.join(', ')}` : 'ยังไม่มีใครเช็คชื่อเข้างาน');
+  if (off.length) L.push(`ลาวันนี้: ${off.join(', ')}`);
+  const w = (S.qs || []).filter(q => q.status === 'waiting').length; if (w) L.push(`คิวรออยู่ตอนนี้ ${w} คิว`);
+  return L.join('\n');
+}
+let LAST_EOD = null;
+Object.assign(A, {
+  lineDay: () => { if (LAST_EOD) lineSend(dayText(LAST_EOD), 'ส่งสรุปปิดยอด'); },
+  lineMonth: () => {
+    if (!HI.at) return toast('รอโหลดประวัติสักครู่', 'warn');
+    const st = stats(), today = { income: st.income, qr: 0, cash: 0, jobs: st.jobs, commTotal: todayComm(), exp: todayExp() };
+    const d = new Date(now()), p = profitOf(monStart(d.getFullYear(), d.getMonth()), now() + 1), goal = Number(S.cfg?.goal?.month) || 0, B = bonusCalc();
+    const L = [`📊 สรุปยอด${d.toLocaleDateString('th-TH', { month: 'long', year: 'numeric' })} ${shopN()}`, `ข้อมูลถึง ${dateTH()}`, '',
+      `รายรับ ${baht(p.inc)} · ${p.jobs} คิว`, `ค่ามือหมอ ${baht(p.comm)} · รายจ่าย ${baht(p.exp)}`, `กำไรสุทธิ ${bahtS(p.profit)}`];
+    if (goal) L.push(`เป้า ${baht(goal)} → ถึงแล้ว ${Math.floor(p.inc / goal * 100)}%`);
+    const bs = B.list.reduce((a, x) => a + x.total, 0); if (bs) L.push(`โบนัสหมอที่ต้องจ่าย ${baht(bs)}`);
+    L.push('', `วันนี้: รายรับ ${baht(today.income)} · ${today.jobs} คิว`);
+    lineSend(L.join('\n'), 'ส่งสรุปยอดเดือนนี้');
+  },
+  lineReceipt: () => { const q = findQ(lastReceipt); if (q) lineSend(receiptText(q), 'ส่งใบเสร็จให้ลูกค้า'); },
+  lineSlip: ({ i }) => { const o = PR[+i]; if (o) lineSend(slipText(o), 'ส่งสลิปให้ ' + o.dr); },
+  lineToday: () => lineSend(todayText(), 'ส่งงานวันนี้เข้ากลุ่มพนักงาน')
+});
+
+
+/* ═════════ v6.3 ชุดลูกค้า: คำขอจองออนไลน์ · แต้ม/คูปองตอนรับเงิน · ลูกค้าหาย ═════════ */
+const custUrl = () => { try { return new URL('customer.html', location.href.split('#')[0]).href; } catch (e) { return 'customer.html'; } };
+const phoneOfName = n => { n = cleanName(n).trim(); const m = members.find(x => x.n === n && x.phone); if (m) return m.phone; const b = (S.bk || []).find(x => x.n === n && x.phone); return b ? b.phone : ''; };
+function renderBkReq() {
+  const el = $('#bkr-box'); if (!el) return;
+  const rs = (S.bkReq || []).filter(r => r.st === 'pending').sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+  if (!rs.length) { el.innerHTML = ''; return; }
+  el.innerHTML = `<div class="card form" style="border-color:var(--gold)"><div class="sub-label" style="margin-top:0">คำขอจองออนไลน์รอยืนยัน (${rs.length})</div>${rs.map(r => `<div class="bkr">
+    <div class="bkr-top"><b>${esc(r.n)}</b><span class="num muted sm">${esc(r.phone)}</span></div>
+    <div class="sm">${thaiDate(r.date)} ${esc(r.time)} น. · ${esc(tName(r.t))} ${durLabel(r.d)} · ${r.dr ? 'ขอหมอ ' + esc(r.dr) : 'ไม่ระบุหมอ'}</div>
+    ${r.note ? `<div class="muted sm">“${esc(r.note)}”</div>` : ''}
+    <div class="btn-row"><select class="input" data-bkr-dr="${esc(r.id)}" style="flex:1"><option value="">— ไม่ระบุหมอ —</option>${(S.drs || []).map(d => `<option value="${esc(d.n)}" ${d.n === r.dr ? 'selected' : ''}>${esc(d.n)}</option>`).join('')}</select>
+    <button class="btn" data-act="bkrNo" data-id="${esc(r.id)}">ไม่สะดวก</button><button class="btn btn-primary" data-act="bkrOk" data-id="${esc(r.id)}">ยืนยัน</button></div></div>`).join('')}</div>`;
+}
+/* แต้ม / คูปองในหน้ารับเงิน */
+let PT = { phone: '', bal: null, redeem: false, cpn: '', disc: 0 };
+function ptReset(q) {
+  PT = { phone: '', bal: null, redeem: false, cpn: '', disc: 0 };
+  $('#p-pt').hidden = q.kind === 'gift';
+  $('#p-ptphone').value = (q.promo && q.promo.phone) || phoneOfName(q.n) || ''; $('#p-cpn').value = '';
+  $('#p-ptinfo').innerHTML = '';
+  if (q.promo && !q.promo.done) { PT.redeem = !!q.promo.redeem; PT.cpn = q.promo.cpn || ''; $('#p-cpn').value = PT.cpn; }
+  if ($('#p-ptphone').value || PT.cpn) ptApply(true).catch(() => {});
+}
+function ptRender() {
+  const pc = S.cfg?.points || {}, el = $('#p-ptinfo');
+  if (!PT.phone) { el.innerHTML = PT.cpn ? `<div class="pt-info"><span>คูปอง <b>${esc(PT.cpn)}</b></span><span>ส่วนลด <b>${baht(PT.disc)}</b></span></div>` : ''; return; }
+  const can = pc.on !== false && PT.bal != null && PT.bal >= pc.redeem;
+  el.innerHTML = `<div class="pt-info"><span>แต้ม <b class="num">${PT.bal != null ? PT.bal : '…'}</b></span>${pc.on !== false ? `<span class="muted">จ่ายครั้งนี้ได้เพิ่ม ${Math.floor((Number($('#p-amt').value) || 0) / (pc.per || 100))} แต้ม</span>` : ''}
+    ${PT.redeem ? `<button class="btn btn-sm" data-act="ptRedeem" data-v="0">ยกเลิกใช้แต้ม</button>` : can ? `<button class="btn btn-sm btn-primary" data-act="ptRedeem" data-v="1">ใช้ ${pc.redeem} แต้ม ลด ${baht(pc.value)}</button>` : ''}
+    ${PT.cpn ? `<span>คูปอง <b>${esc(PT.cpn)}</b></span>` : ''}${PT.disc ? `<span>ส่วนลดรวม <b>${baht(PT.disc)}</b></span>` : ''}</div>`;
+}
+async function ptApply(quiet) {
+  const q = findQ(P.id); if (!q) return;
+  const phone = $('#p-ptphone').value.replace(/\D/g, '');
+  if (phone && !/^0\d{9}$/.test(phone)) { if (!quiet) toast('เบอร์ 10 หลัก ขึ้นต้น 0', 'warn'); return; }
+  const j = await api('PROMO_SET', { id: P.id, phone, redeem: PT.redeem ? 1 : 0, coupon: PT.cpn }, { silent: quiet });
+  const o = j.out || {};
+  const prev = PT.disc;
+  PT.phone = phone; PT.bal = o.bal; PT.disc = (o.promo && o.promo.disc) || 0;
+  if (o.price != null && PT.disc !== prev) $('#p-amt').value = o.price;   // ส่วนลดเปลี่ยน -> ราคาเต็มหักส่วนลด (ไม่ทับยอดที่แคชเชียร์แก้เองถ้าส่วนลดไม่เปลี่ยน)
+  ptRender(); renderPay(); castSoon();
+}
+/* ลูกค้าหาย */
+const WB = { rows: [], at: 0, b: '30', loading: false };
+async function loadWb(force) {
+  if (WB.loading || (!force && WB.at && Date.now() - WB.at < 10 * 60000)) return;
+  WB.loading = true;
+  try { const j = await (await fetch(`${SCRIPT_URL}?type=history&days=400&token=${encodeURIComponent(token)}&t=${Date.now()}`)).json(); if (j.ok) { WB.rows = j.rows || []; WB.at = Date.now(); } }
+  catch (e) {} finally { WB.loading = false; if (tab === 'winback') renderWb(); }
+}
+function wbCust() {
+  const cs = {}, t0 = dayStart();
+  [...WB.rows.filter(r => r[0] < t0), ...todayRows()].forEach(r => { if (!isVisit(r) || !r[1]) return; const c = cs[r[1]] = cs[r[1]] || { n: r[1], v: 0, last: 0, spend: 0 }; c.v++; c.last = Math.max(c.last, r[0]); if (r[7] && r[6] !== 'course' && r[6] !== 'voucher') c.spend += Number(r[5]) || 0; });
+  return cs;
+}
+function renderWb() {
+  const el = $('#wb-list'); if (!el) return;
+  if (!WB.at) { el.innerHTML = '<div class="empty"><div class="spinner" style="margin:0 auto 10px"></div>กำลังโหลดประวัติ 400 วัน…</div>'; return; }
+  const cs = wbCust(), t = now(), reg = $('#wb-reg').checked, wb = S.wb || {};
+  const daysOf = c => Math.floor((dayStart(t) - dayStart(c.last)) / 86400000);
+  const lo = +WB.b, hi = lo === 30 ? 59 : lo === 60 ? 89 : 1e9;
+  const list = Object.values(cs).filter(c => { const d = daysOf(c); return d >= lo && d <= hi && (!reg || c.v >= 2); }).sort((a, b) => b.spend - a.spend);
+  $$('#wb-seg button').forEach(b => b.classList.toggle('on', b.dataset.b === WB.b));
+  el.innerHTML = list.slice(0, 150).map(c => { const m = wb[c.n], ph = phoneOfName(c.n), back = m && c.last > m.at; return `<div class="wb-row"><div><b>${esc(c.n)}</b><small>${c.v} ครั้ง · ${baht(c.spend)} · ล่าสุด ${daysOf(c)} วันก่อน${ph ? ' · ' + esc(ph) : ''}</small>
+      ${m ? `<small>${back ? 'กลับมาแล้ว' : 'ติดต่อแล้ว'} ${new Date(m.at).toLocaleDateString('th-TH', { day: 'numeric', month: 'short' })}${m.code ? ' · คูปอง ' + esc(m.code) : ''}</small>` : ''}</div>
+      ${ph ? `<a class="btn btn-sm" href="tel:${esc(ph)}">โทร</a>` : ''}<button class="btn btn-sm btn-primary" data-act="wbSend" data-n="${esc(c.n)}" data-d="${daysOf(c)}">ส่ง LINE</button>
+      <button class="btn btn-sm" data-act="wbMark" data-n="${esc(c.n)}" data-u="${m ? 1 : 0}">${m ? 'ยกเลิกติ๊ก' : 'ติ๊กติดต่อแล้ว'}</button></div>`; }).join('') || '<div class="muted sm pad center">ไม่มีลูกค้าในช่วงนี้</div>';
+  // วัดผล: ติดต่อใน 90 วันที่ผ่านมา
+  const recent = Object.entries(wb).filter(([, m]) => t - m.at < 90 * 86400000);
+  const backs = recent.filter(([n, m]) => cs[n] && cs[n].last > m.at);
+  const all = [...WB.rows.filter(r => r[0] < dayStart()), ...todayRows()];
+  const rev = backs.reduce((a, [n, m]) => a + all.filter(r => r[1] === n && r[0] > m.at && r[7] && r[6] !== 'course' && r[6] !== 'voucher').reduce((x, r) => x + (Number(r[5]) || 0), 0), 0);
+  const used = Object.values(S.coupons || {}).filter(c => c.used && t - c.at < 90 * 86400000).length;
+  $('#wb-res').innerHTML = recent.length ? `<div class="card ins"><div class="ins-h">ผลการชวนกลับ (90 วันล่าสุด)</div><div class="kpi4">
+    <div class="kpi"><small>ติดต่อไป</small><b class="num">${recent.length} คน</b></div><div class="kpi"><small>กลับมาแล้ว</small><b class="num up">${backs.length} คน</b><em class="muted">${Math.round(backs.length / recent.length * 100)}%</em></div>
+    <div class="kpi"><small>รายรับจากคนที่กลับมา</small><b class="num">${baht(rev)}</b></div><div class="kpi"><small>ใช้คูปอง</small><b class="num">${used} ใบ</b></div></div></div>` : '';
+}
+Object.assign(A, {
+  bkrOk: ({ id }, btn) => run(btn, async () => {
+    const r = (S.bkReq || []).find(x => x.id === id); if (!r) return;
+    const dr = ($$('[data-bkr-dr]').find(x => x.dataset.bkrDr === id) || {}).value || '';
+    try { await api('BK_REQ', { id, ok: 1, dr }); }
+    catch (e) {
+      if (e.code !== 'CONFLICT') throw e;
+      if (!await confirmDlg({ icon: '⚠️', title: 'เวลาชนกับนัดเดิม', msg: e.message + '\nยืนยันซ้อนเวลาไหม?', ok: 'ยืนยันซ้อน', tone: 'danger' })) return;
+      await api('BK_REQ', { id, ok: 1, dr, force: 1 });
+    }
+    toast(`ยืนยันนัด ${r.n} แล้ว`, 'ok');
+    const msg = bkMsgText({ n: r.n, date: r.date, time: r.time, t: r.t, d: r.d, dr });
+    if (msg) lineSend(msg, 'ส่งข้อความยืนยันนัดให้ลูกค้า');
+  }),
+  bkrNo: async ({ id }, btn) => {
+    const r = (S.bkReq || []).find(x => x.id === id); if (!r) return;
+    if (!await confirmDlg({ icon: '📅', title: 'ไม่รับคำขอนี้?', msg: `${r.n} · ${thaiDate(r.date)} ${r.time}\nลูกค้าจะเห็นสถานะ "ไม่สะดวก โทรคุยกับร้าน" ในหน้าลูกค้า · ควรโทรแจ้งลูกค้า ${r.phone}`, ok: 'ไม่รับ', tone: 'danger' })) return;
+    run(btn, async () => { await api('BK_REQ', { id, ok: 0 }); toast('บันทึกแล้ว', 'ok'); });
+  },
+  ptFind: (_, btn) => run(btn, async () => { if (!$('#p-ptphone').value.trim()) return toast('ใส่เบอร์ลูกค้า', 'warn'); await ptApply(false); toast(PT.bal ? `แต้มสะสม ${PT.bal} แต้ม` : 'ผูกเบอร์แล้ว จ่ายครั้งนี้จะได้แต้ม', 'ok'); }),
+  ptRedeem: ({ v }, btn) => run(btn, async () => { PT.redeem = v === '1'; try { await ptApply(false); } catch (e) { PT.redeem = false; ptRender(); throw e; } }),
+  cpnApply: (_, btn) => run(btn, async () => { const c = $('#p-cpn').value.trim().toUpperCase(); PT.cpn = c; try { await ptApply(false); if (c) toast('ใช้คูปองแล้ว', 'ok'); } catch (e) { PT.cpn = ''; ptRender(); throw e; } }),
+  wbB: ({ b }) => { WB.b = b; renderWb(); },
+  wbReload: (_, btn) => run(btn, () => loadWb(true)),
+  wbMark: ({ n, u }, btn) => run(btn, async () => { await api('WB_MARK', { n, undo: u === '1' ? 1 : 0 }); renderWb(); }),
+  wbSend: ({ n, d }, btn) => run(btn, async () => {
+    const amt = Number(S.cfg?.wbCoupon) || 0;
+    const j = await api('WB_MARK', { n, coupon: amt > 0 ? 1 : 0, amt });
+    let txt = winbackText(n, d);
+    if (j.out?.code) txt += `\n\n🎁 คูปองลด ${baht(amt)} โค้ด ${j.out.code}\nใช้ได้ 1 ครั้ง ภายใน ${new Date(now() + 30 * 86400000).toLocaleDateString('th-TH', { day: 'numeric', month: 'short' })} · แจ้งโค้ดตอนจ่ายเงิน`;
+    txt += `\nจองคิวออนไลน์: ${custUrl()}`;
+    renderWb();
+    lineSend(txt, 'ชวนคุณ' + cleanName(n).replace(/^คุณ\s*/, '') + 'กลับ');
+  }),
+  custCopy: async () => { try { await navigator.clipboard.writeText(custUrl()); toast('คัดลอกลิงก์แล้ว', 'ok'); } catch (e) { toast(custUrl()); } },
+  custOpen: () => window.open(custUrl(), '_blank', 'noopener'),
+  custQr: () => { const u = custUrl(); printReport(`<div style="text-align:center;font-family:sans-serif;padding:30px"><img src="${window.SPA_LOGO}" style="height:120px"><h1 style="margin:10px 0 4px">${esc(shopN())}</h1><p style="font-size:20px;margin:0 0 18px">สแกนเพื่อจองคิว · ดูคิว · ดูแต้มสะสม</p><img src="${qrData(u)}" style="width:320px;height:320px"><p style="color:#666">${esc(u)}</p></div>`); }
+});
+document.addEventListener('change', e => { if (e.target && e.target.id === 'wb-reg') renderWb(); });
 
 let numResolve = null;
 function askNum(t, m, type = 'number') { $('#num-t').textContent = t; $('#num-m').textContent = m; const i = $('#num-in'); i.type = type; i.inputMode = type === 'text' ? 'text' : 'decimal'; i.style.fontSize = type === 'text' ? '17px' : '26px'; i.value = ''; openSheet('sh-num'); setTimeout(() => i.focus(), 300); return new Promise(r => numResolve = r); }
