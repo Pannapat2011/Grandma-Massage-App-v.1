@@ -970,6 +970,28 @@ details.form>summary span{color:var(--ink)}
 @media (orientation:portrait){.cd-mark{width:9vmin;height:11vmin}}
 @media (orientation:landscape) and (min-width:560px){.cd-mark{width:9vmin;height:11vmin}}
 .mark .logo,.boot-mark .logo,.cd-mark .logo{width:100%;height:100%;object-fit:contain;display:block}
+
+/* v6.2 แดชบอร์ดกำไร / โบนัส / สำรองข้อมูล */
+.kpi4{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.kpi{padding:12px 14px;border:1px solid var(--line);border-radius:var(--rs);background:var(--surface)}
+.kpi small{display:block;color:var(--muted);font-size:12.5px}
+.kpi b{display:block;font-size:19px;margin:2px 0}
+.kpi .up{color:var(--ok)}.kpi .down{color:var(--bad)}
+.kpi em{font-style:normal;font-size:12.5px}
+.dbars{display:flex;align-items:flex-end;gap:3px;height:96px;margin:10px 0 4px}
+.dbars i{flex:1;min-width:3px;border-radius:3px 3px 0 0;background:var(--gold-soft);position:relative}
+.dbars i.neg{background:var(--bad-soft)}
+.dbars i.hi{background:var(--gold)}
+.dbars-x{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted)}
+.bn-row{padding:12px 0;border-top:1px solid var(--line)}
+.bn-row:first-child{border-top:0;padding-top:2px}
+.bn-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.bn-top b{font-size:15px}
+.bn-row .bar{margin:8px 0 4px}
+.bk-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.bk-row:first-child{border-top:0}
+.bk-row>div{flex:1;min-width:0}
+.bk-row small{display:block;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -1245,6 +1267,8 @@ details.form>summary span{color:var(--ink)}
       <div class="owner-only">
         <div class="sec-head"><h3>กำไรเดือนนี้</h3></div>
         <div id="money-month"></div>
+        <div class="sec-head"><h3>เทียบและแนวโน้ม</h3></div>
+        <div id="money-dash"></div>
         <div class="sec-head"><h3>ค่ามือรายงวด</h3></div>
         <div class="card form">
           <div class="grid2">
@@ -1254,6 +1278,8 @@ details.form>summary span{color:var(--ink)}
           <div class="chips" style="margin:-4px 0 12px"><button class="chip" data-act="prQuick" data-v="h1">1–15 เดือนนี้</button><button class="chip" data-act="prQuick" data-v="h2">16–สิ้นเดือน</button><button class="chip" data-act="prQuick" data-v="m">ทั้งเดือนนี้</button><button class="chip" data-act="prQuick" data-v="pm">เดือนที่แล้ว</button></div>
           <div id="payroll"></div>
         </div>
+        <div class="sec-head"><h3>เป้าและโบนัสหมอ</h3><button class="link" data-act="bonusSet">ตั้งค่าโบนัส</button></div>
+        <div id="money-bonus"></div>
         <div class="sec-head"><h3>ส่งออกรายงาน</h3></div>
         <div class="card form">
           <label class="field"><span>เดือน</span><input id="ex-month" class="input" type="month"></label>
@@ -1505,6 +1531,10 @@ details.form>summary span{color:var(--ink)}
       <div data-cat="cust" class="set-group"><h4>เป้ายอดขาย · โปรโมชัน · รีวิว</h4>
         <div class="card form">
           <label class="field"><span>เป้ายอดขายเดือนนี้ (บาท)</span><input id="set-goal" class="input num" type="number" inputmode="numeric" placeholder="เช่น 150000"></label>
+          <div class="sub-label" id="bonus-set">โบนัสหมอ (คิดรายเดือน)</div>
+          <label class="field"><span>นับจาก</span><select id="set-bonus-by" class="input"><option value="rev">ยอดนวด (ราคาบริการของคิวที่หมอนวด)</option><option value="jobs">จำนวนคิวที่นวด</option></select></label>
+          <label class="field"><span>ขั้นบันได บรรทัดละขั้น: ยอดที่ต้องถึง = โบนัส (บาท)</span><textarea id="set-bonus-tiers" class="input num" rows="3" placeholder="20000=300&#10;35000=700&#10;50000=1200"></textarea></label>
+          <label class="field"><span>โบนัสทีม: ร้านถึงเป้าเดือนนี้ ได้คนละ (บาท)</span><input id="set-bonus-team" class="input num" type="number" inputmode="numeric" placeholder="0 = ไม่มี"></label>
           <label class="field"><span>ข้อความโปรโมชันบนจอลูกค้า (บรรทัดละ 1 ข้อความ วนโชว์ตอนว่าง)</span><textarea id="set-promos" class="input" rows="4"></textarea></label>
           <label class="field"><span>ลิงก์รีวิว Google (ลูกค้าให้ 5 ดาวแล้วจะขึ้น QR ให้สแกนรีวิว)</span><input id="set-review" class="input" placeholder="https://g.page/r/..." autocomplete="off"></label>
           <label class="field"><span>ข้อความชวนลูกค้ากลับ — ใช้ {ชื่อ} {วัน} {ร้าน} {โทร}</span><textarea id="set-winback" class="input" rows="3"></textarea></label>
@@ -1559,6 +1589,13 @@ details.form>summary span{color:var(--ink)}
           <p class="muted sm" style="margin:10px 0 0">ดูได้เฉพาะตอนมือถืออยู่ WiFi เดียวกับคอมร้าน</p>
         </div>
       </div>
+      <div data-cat="sys" class="set-group"><h4>สำรองและกู้คืนข้อมูล</h4>
+        <div class="card form">
+          <p class="muted sm" style="margin:0 0 12px">ระบบสำรองทั้งไฟล์ลง Google Drive ทุกคืนอัตโนมัติ เก็บ 14 ชุดล่าสุด · กู้คืนได้จากรายการด้านล่าง (ระบบสำรองสภาพปัจจุบันไว้ก่อนกู้ทุกครั้ง)</p>
+          <div class="btn-row" style="margin:0 0 12px"><button class="btn grow" data-act="bkupLoad">โหลดรายการ</button><button class="btn btn-primary grow" data-act="bkupNow">สำรองตอนนี้</button></div>
+          <div id="bkup-list" class="list"></div>
+        </div>
+      </div>
       <div data-cat="sys" class="set-group"><h4>ล้างข้อมูลทดสอบ (Set zero)</h4>
         <div class="card form danger-card">
           <p class="sm" style="margin:0 0 12px">ใช้ตอนทดสอบเสร็จแล้วจะเริ่มใช้จริง · <b>ระบบสำรองไฟล์ทั้งหมดไว้ใน Google Drive ก่อนล้างเสมอ</b> (โฟลเดอร์ "สำรองข้อมูล บ้านประคบทอง") · ตั้งค่า ราคา บริการ รหัสผ่าน ไม่ถูกล้าง · บันทึกการแก้ไขไม่ถูกล้าง (กันโกง)</p>
@@ -1576,7 +1613,7 @@ details.form>summary span{color:var(--ink)}
         </div>
       </div>
       </div>
-      <p class="muted sm center" style="margin-top:24px">ประคบทอง Spa System v6.1</p>
+      <p class="muted sm center" style="margin-top:24px">ประคบทอง Spa System v6.2</p>
     </section>
   </main>
 </div>
@@ -1905,6 +1942,20 @@ details.form>summary span{color:var(--ink)}
   <div class="sh-head"><h2>เรียกแอดมิน</h2><button class="icon-btn" data-act="close" aria-label="ปิด"><i class="ic" data-ic="x"></i></button></div>
   <p class="muted" style="margin-top:-6px">ใครเป็นคนเรียก? แอดมินจะได้รับเสียงเตือนทันที</p>
   <div id="call-drs" class="chips"></div>
+</div></div>
+
+<div class="sheet" id="sh-restore" hidden><div class="panel narrow">
+  <div class="grab"></div>
+  <div class="sh-head"><h2>กู้คืนข้อมูล</h2><button class="icon-btn" data-act="close" aria-label="ปิด"><i class="ic" data-ic="x"></i></button></div>
+  <div id="rb-info" class="summary-box"></div>
+  <div class="rs-opts">
+    <label><input type="checkbox" data-rb="system" checked><span><b>ตั้งค่า / พนักงาน / บริการ / คิว</b><small>กลับไปเป็นตอนสำรอง (คิวและสถานะหมอตอนนี้จะหายไป)</small></span></label>
+    <label><input type="checkbox" data-rb="customers"><span><b>ลูกค้า / สมาชิกคอร์ส / บัตรของขวัญ</b><small>คอร์สคงเหลือกลับเป็นตอนสำรอง</small></span></label>
+    <label><input type="checkbox" data-rb="sales"><span><b>ประวัติยอดขาย / เงินเข้า / รายจ่าย / เวลาเข้างาน</b><small>รายการหลังเวลาสำรองจะหายไป</small></span></label>
+  </div>
+  <label class="field"><span>รหัสเจ้าของ</span><input id="rb-pass" class="input" type="password" autocomplete="current-password"></label>
+  <label class="field"><span>พิมพ์คำว่า <b>กู้คืน</b> เพื่อยืนยัน</span><input id="rb-confirm" class="input" autocomplete="off" placeholder="กู้คืน"></label>
+  <button class="btn btn-block btn-danger" data-act="bkupRestore" id="rb-btn" disabled>กู้คืนข้อมูลที่เลือก</button>
 </div></div>
 
 <div class="sheet" id="sh-summary" hidden><div class="panel narrow">
@@ -3783,6 +3834,7 @@ function fillSettings() {
   $('#ck-open').value = (c.checklists?.open || []).join('\n'); $('#ck-close').value = (c.checklists?.close || []).join('\n');
   $('#src-edit').value = (c.sources || []).join('\n'); $('#bk-msg').value = c.bkMsg || '';
   $('#set-bigui').checked = localStorage.getItem('spa_bigui') === '1';
+  $('#set-bonus-by').value = c.bonus?.by === 'jobs' ? 'jobs' : 'rev'; $('#set-bonus-tiers').value = (c.bonus?.tiers || []).map(t => `${t.at}=${t.b}`).join('\n'); $('#set-bonus-team').value = c.bonus?.team || '';
   $('#set-goal').value = c.goal?.month || ''; $('#set-promos').value = (c.promos || []).join('\n'); $('#set-review').value = c.shop?.review || ''; $('#set-winback').value = c.winback || '';
 }
 
@@ -4253,7 +4305,7 @@ function renderMoney() {
     || '<div class="muted sm pad center">ยังไม่มีรายจ่ายวันนี้</div>';
   $('#shift-list').innerHTML = (S.shifts || []).slice().reverse().map(x => `<div class="mrow"><div class="mi">${x.diff === 0 ? '✅' : Math.abs(x.diff) > g4().cashTol ? '⚠️' : '🟡'}</div><div><b>${fmtTime(x.at)} · ${esc(x.who || '')}</b><small>ควรมี ${bahtS(x.expected)} · นับได้ ${baht(x.counted)}${x.note ? ' · ' + esc(x.note) : ''}</small></div><b class="num ${x.diff < 0 ? 'bad' : ''}">${x.diff === 0 ? 'ตรง' : (x.diff > 0 ? '+' : '−') + baht(Math.abs(x.diff))}</b></div>`).join('')
     || '<div class="muted sm pad center">ยังไม่ได้ปิดกะวันนี้ — นับเงินตอนเปลี่ยนกะ/ก่อนปิดร้าน</div>';
-  if (isOwner()) { renderMonthMoney(); renderPayroll(); }
+  if (isOwner()) { renderMonthMoney(); renderProfitDash(); renderPayroll(); renderBonus(); }
 }
 function renderMonthMoney() {
   const el = $('#money-month'); if (!el) return;
@@ -4706,7 +4758,7 @@ const SUMM = { rows: [], bk: [], at: 0, loading: false };
 async function loadSummary() {
   if (!isOwner() || SUMM.loading || (SUMM.at && Date.now() - SUMM.at < 10 * 60000)) return;
   SUMM.loading = true;
-  try { const j = await (await fetch(`${SCRIPT_URL}?type=summary&token=${encodeURIComponent(token)}&t=${Date.now()}`)).json(); if (j.ok) { SUMM.rows = j.rows || []; SUMM.bk = j.bk || []; SUMM.at = Date.now(); if (tab === 'insights') renderInsights(); } } catch (e) {} finally { SUMM.loading = false; }
+  try { const j = await (await fetch(`${SCRIPT_URL}?type=summary&token=${encodeURIComponent(token)}&t=${Date.now()}`)).json(); if (j.ok) { SUMM.rows = j.rows || []; SUMM.bk = j.bk || []; SUMM.at = Date.now(); if (tab === 'insights') renderInsights(); if (tab === 'money' && isOwner()) renderProfitDash(); } } catch (e) {} finally { SUMM.loading = false; }
 }
 const nameKey = n => String(n || '').replace(/^คุณ\s*/, '').replace(/\s+/g, '').toLowerCase();
 function mergeSuggest() {
@@ -5433,10 +5485,143 @@ Object.assign(A, {
   }),
   saveGrowth: (_, btn) => run(btn, async () => {
     const sh = S.cfg?.shop || {};
-    await api('SET_CONFIG', { goal: { month: $('#set-goal').value }, promos: $('#set-promos').value, winback: $('#set-winback').value, shop: { name: sh.name, branch: sh.branch, phone: sh.phone, review: $('#set-review').value.trim() } });
+    const tiers = $('#set-bonus-tiers').value.split('\n').map(l => l.replace(/[,\s฿บาท]/g, '').split(/[=:]/)).filter(x => x.length === 2 && +x[0] > 0 && +x[1] > 0).map(x => ({ at: +x[0], b: +x[1] }));
+    await api('SET_CONFIG', { bonus: { by: $('#set-bonus-by').value, tiers, team: $('#set-bonus-team').value }, goal: { month: $('#set-goal').value }, promos: $('#set-promos').value, winback: $('#set-winback').value, shop: { name: sh.name, branch: sh.branch, phone: sh.phone, review: $('#set-review').value.trim() } });
     toast('บันทึกแล้ว', 'ok');
   })
 });
+
+/* ═════════ v6.2 แดชบอร์ดกำไร · โบนัสหมอ · สำรอง/กู้คืน ═════════ */
+const monStart = (y, m) => new Date(y, m, 1).getTime();
+function profitOf(t0, t1) {
+  const rows = [...pastRows(), ...todayRows()].filter(r => r[0] >= t0 && r[0] < t1);
+  const inc = incomeOf(rows), comm = rows.reduce((a, r) => a + (r[2] && r[2] !== '-' ? r[9] : 0), 0);
+  const exp = expAll().filter(e => e.ts >= t0 && e.ts < t1).reduce((a, e) => a + e.amt, 0);
+  return { inc, comm, exp, profit: inc - comm - exp, jobs: rows.filter(isVisit).length };
+}
+const deltaTxt = (a, b) => { if (!b) return '<em class="muted">ไม่มีข้อมูลเดือนก่อน</em>'; const d = Math.round((a - b) / Math.abs(b) * 100); return `<em class="${d >= 0 ? 'up' : 'down'}">${d >= 0 ? '▲' : '▼'} ${Math.abs(d)}% จากเดือนก่อน</em>`; };
+function renderProfitDash() {
+  const el = $('#money-dash'); if (!el) return;
+  if (!HI.at) { el.innerHTML = '<div class="empty"><div class="spinner" style="margin:0 auto 10px"></div>กำลังโหลด…</div>'; loadHistory(); return; }
+  const d = new Date(now()), y = d.getFullYear(), m = d.getMonth(), dayN = d.getDate(), dim = new Date(y, m + 1, 0).getDate();
+  const m0 = monStart(y, m), cut = now();
+  const lm0 = monStart(y, m - 1), lmDim = new Date(y, m, 0).getDate();
+  const lmCut = lm0 + Math.min(dayN, lmDim) * 86400000 - (dayStart(cut) + 86400000 - cut);   // เดือนก่อน ถึงวันที่+เวลาเดียวกัน
+  const cur = profitOf(m0, cut + 1), prev = profitOf(lm0, lmCut), prevFull = profitOf(lm0, m0);
+  const cards = [];
+  // 1) เทียบเดือนก่อน ณ ช่วงเวลาเดียวกัน
+  cards.push(`<div class="card ins"><div class="ins-h">เทียบเดือนก่อน (วันที่ 1–${dayN} เท่ากัน)</div><div class="kpi4">
+    <div class="kpi"><small>รายรับ</small><b class="num">${baht(cur.inc)}</b>${deltaTxt(cur.inc, prev.inc)}</div>
+    <div class="kpi"><small>กำไรสุทธิ</small><b class="num ${cur.profit >= 0 ? 'up' : 'down'}">${bahtS(cur.profit)}</b>${deltaTxt(cur.profit, prev.profit)}</div>
+    <div class="kpi"><small>จำนวนคิว</small><b class="num">${cur.jobs}</b>${deltaTxt(cur.jobs, prev.jobs)}</div>
+    <div class="kpi"><small>เฉลี่ยต่อคิว</small><b class="num">${cur.jobs ? baht(Math.round(cur.inc / cur.jobs)) : '—'}</b>${deltaTxt(cur.jobs ? cur.inc / cur.jobs : 0, prev.jobs ? prev.inc / prev.jobs : 0)}</div>
+  </div></div>`);
+  // 2) คาดการณ์สิ้นเดือน
+  if (dayN >= 3 && cur.inc) {
+    const projInc = Math.round(cur.inc / dayN * dim), projProfit = Math.round(cur.profit / dayN * dim);
+    cards.push(`<div class="card ins"><div class="ins-h">คาดการณ์สิ้นเดือน (ตามค่าเฉลี่ย ${dayN} วันแรก)</div><div class="kv2"><span>รายรับ</span><b class="num">${baht(projInc)}</b><span>กำไรสุทธิ</span><b class="num">${bahtS(projProfit)}</b>${prevFull.inc ? `<span>เดือนก่อนทั้งเดือน</span><b class="num">${baht(prevFull.inc)} · กำไร ${bahtS(prevFull.profit)}</b>` : ''}</div>
+      <p class="muted sm" style="margin:10px 0 0">ยังไม่รวมรายจ่ายที่จะลงหลังจากนี้ เช่น ค่าเช่า ค่าน้ำไฟ</p></div>`);
+  }
+  // 3) กำไรรายวันเดือนนี้
+  const days = [];
+  for (let i = 1; i <= dayN; i++) { const a = monStart(y, m) + (i - 1) * 86400000, t0 = dayStart(a); days.push({ i, ...profitOf(t0, t0 + 86400000) }); }
+  const mx = Math.max(1, ...days.map(x => Math.abs(x.profit)));
+  const best = days.reduce((a, b) => b.profit > a.profit ? b : a, days[0]);
+  cards.push(`<div class="card ins"><div class="ins-h">กำไรรายวัน ${d.toLocaleDateString('th-TH', { month: 'long' })}</div>
+    <div class="dbars">${days.map(x => `<i class="${x.profit < 0 ? 'neg' : x.i === dayN ? 'hi' : ''}" style="height:${Math.max(3, Math.abs(x.profit) / mx * 100)}%" title="${x.i}: ${bahtS(x.profit)}"></i>`).join('')}</div>
+    <div class="dbars-x"><span>1</span><span>${dayN}</span></div>
+    ${best && best.profit > 0 ? `<div class="smart" style="margin:12px 0 0">วันที่กำไรดีสุด: <b>${best.i} ${d.toLocaleDateString('th-TH', { month: 'short' })}</b> ${bahtS(best.profit)}${days.some(x => x.profit < 0) ? ` · ขาดทุน ${days.filter(x => x.profit < 0).length} วัน (สีแดง)` : ''}</div>` : ''}</div>`);
+  // 4) วันในสัปดาห์ที่ขายดี (8 สัปดาห์)
+  const w0 = dayStart(cut) - 56 * 86400000, wd = [0, 0, 0, 0, 0, 0, 0], wn = [0, 0, 0, 0, 0, 0, 0];
+  const byDay = {}; pastRows().filter(r => r[0] >= w0).forEach(r => { const k = dayStart(r[0]); (byDay[k] = byDay[k] || []).push(r); });
+  Object.keys(byDay).forEach(k => { const g = new Date(+k).getDay(); wd[g] += incomeOf(byDay[k]); wn[g]++; });
+  if (Object.keys(byDay).length >= 7) {
+    const names = ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสฯ', 'ศุกร์', 'เสาร์'];
+    const items = [1, 2, 3, 4, 5, 6, 0].map(g => ({ l: names[g], v: wn[g] ? Math.round(wd[g] / wn[g]) : 0 }));
+    const top = items.reduce((a, b) => b.v > a.v ? b : a, items[0]), low = items.filter(i => i.v).reduce((a, b) => b.v < a.v ? b : a, top);
+    top.hi = true;
+    cards.push(`<div class="card ins"><div class="ins-h">รายรับเฉลี่ยตามวัน (8 สัปดาห์)</div>${bars(items, v => baht(v))}
+      ${low !== top ? `<div class="smart" style="margin-top:12px">วัน${esc(low.l)}เงียบสุด — ลองทำโปรเฉพาะวัน${esc(low.l)} หรือจัดหมอเข้าน้อยลง</div>` : ''}</div>`);
+  }
+  // 5) แนวโน้ม 6 เดือน (จากยอดปิดประจำวัน)
+  if (SUMM.at) {
+    const mon = {};
+    SUMM.rows.forEach(r => { const t = new Date(String(r[0]).replace(/^'/, '')); if (isNaN(t)) return; const k = t.getFullYear() * 12 + t.getMonth(); const o = mon[k] = mon[k] || { inc: 0, pr: 0 }; o.inc += Number(r[2]) || 0; o.pr += Number(r[11]) || 0; });
+    const k0 = y * 12 + m, items = [];
+    for (let k = k0 - 5; k <= k0; k++) { const o = mon[k]; if (o) items.push({ l: new Date(Math.floor(k / 12), k % 12, 1).toLocaleDateString('th-TH', { month: 'short', year: '2-digit' }), v: Math.max(0, Math.round(o.pr)), inc: o.inc, hi: k === k0 }); }
+    if (items.length >= 2) cards.push(`<div class="card ins"><div class="ins-h">กำไรสุทธิย้อนหลัง 6 เดือน</div>${bars(items, v => baht(v))}<p class="muted sm" style="margin:10px 0 0">นับจากยอดที่กดปิดยอดประจำวัน · วันที่ไม่ได้ปิดยอดจะไม่ถูกนับ</p></div>`);
+  } else loadSummary();
+  el.innerHTML = cards.join('');
+}
+
+/* โบนัสหมอ: ขั้นบันไดรายเดือน + โบนัสทีมเมื่อร้านถึงเป้า */
+function bonusCalc() {
+  const b = S.cfg?.bonus || {}, tiers = (b.tiers || []).slice().sort((x, y) => x.at - y.at), byJobs = b.by === 'jobs';
+  const d = new Date(now()), m0 = monStart(d.getFullYear(), d.getMonth());
+  const rows = [...pastRows(), ...todayRows()].filter(r => r[0] >= m0);
+  const goal = Number(S.cfg?.goal?.month) || 0, shopInc = incomeOf(rows), teamOk = goal > 0 && shopInc >= goal;
+  const st = {};
+  (S.drs || []).forEach(x => st[x.n] = { n: x.n, v: 0 });
+  rows.forEach(r => { if (!r[2] || r[2] === '-' || !(isVisit(r) || r[10] === 'ext')) return; const o = st[r[2]] = st[r[2]] || { n: r[2], v: 0 }; o.v += byJobs ? (isVisit(r) ? 1 : 0) : (Number(r[5]) || 0); });
+  const list = Object.values(st).map(o => {
+    const got = tiers.filter(t => o.v >= t.at).pop(), next = tiers.find(t => o.v < t.at);
+    const tier = got ? got.b : 0, team = teamOk && (o.v > 0) ? (Number(b.team) || 0) : 0;
+    return { ...o, tier, team, total: tier + team, next, pct: next ? Math.min(100, o.v / next.at * 100) : 100 };
+  }).sort((a, b2) => b2.v - a.v);
+  return { tiers, byJobs, list, goal, shopInc, teamOk, team: Number(b.team) || 0 };
+}
+function renderBonus() {
+  const el = $('#money-bonus'); if (!el) return;
+  if (!HI.at) { el.innerHTML = ''; return; }
+  const B = bonusCalc(), unit = v => B.byJobs ? v + ' คิว' : baht(v);
+  if (!B.tiers.length && !B.team) { el.innerHTML = `<div class="card form"><p class="muted sm" style="margin:0 0 12px">ยังไม่ได้ตั้งโบนัส — ตั้งขั้นบันได เช่น ยอดนวดถึง 20,000 ได้ 300 บาท และโบนัสทีมเมื่อร้านถึงเป้า</p><button class="btn btn-primary btn-block" data-act="bonusSet">ตั้งค่าโบนัส</button></div>`; return; }
+  const sum = B.list.reduce((a, x) => a + x.total, 0);
+  const teamLine = B.team ? (B.goal ? `<div class="smart ${B.teamOk ? '' : 'warn'}" style="margin:0 0 12px">${B.teamOk ? `ร้านถึงเป้าแล้ว — หมอที่มีงานเดือนนี้ได้โบนัสทีมคนละ <b>${baht(B.team)}</b>` : `โบนัสทีม ${baht(B.team)}/คน เมื่อร้านถึงเป้า ${baht(B.goal)} · ตอนนี้ ${baht(B.shopInc)} (${Math.floor(B.shopInc / B.goal * 100)}%)`}</div>` : '<div class="smart warn" style="margin:0 0 12px">ตั้งโบนัสทีมไว้ แต่ยังไม่ได้ตั้งเป้ายอดขายร้าน</div>') : '';
+  el.innerHTML = `<div class="card form">${teamLine}
+    ${B.list.map(x => `<div class="bn-row"><div class="bn-top"><b>${esc(x.n)}</b><span class="num">${unit(x.v)}</span></div>
+      ${B.tiers.length ? `<div class="bar"><i style="width:${x.pct}%"></i></div>` : ''}
+      <div class="bn-top sm"><span class="muted">${x.next ? `อีก ${unit(x.next.at - x.v)} ได้ขั้นถัดไป +${baht(x.next.b)}` : B.tiers.length ? 'ถึงขั้นสูงสุดแล้ว' : ''}</span><span class="pill ${x.total ? 'p-ok' : 'p-mute'}">โบนัส ${baht(x.total)}</span></div></div>`).join('') || '<div class="muted sm">ยังไม่มีงานเดือนนี้</div>'}
+    <div class="kv2" style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line)"><span><b>รวมโบนัสที่ต้องจ่ายเดือนนี้</b></span><b class="num">${baht(sum)}</b></div>
+    <p class="muted sm" style="margin:8px 0 0">ขั้นบันได: ${B.tiers.map(t => `${unit(t.at)} = ${baht(t.b)}`).join(' · ') || '—'} · คิดเฉพาะเดือนปัจจุบัน ยังไม่หักจากกำไรด้านบน</p></div>`;
+}
+
+/* สำรอง / กู้คืน */
+let BK = { rows: [], sel: null };
+const fmtBk = ms => new Date(ms).toLocaleString('th-TH', { day: 'numeric', month: 'short', year: '2-digit', hour: '2-digit', minute: '2-digit' });
+function renderBackups() {
+  const el = $('#bkup-list'); if (!el) return;
+  el.innerHTML = BK.rows.length ? BK.rows.map((b, i) => `<div class="bk-row"><div><b>${fmtBk(b.at)}</b><small>${i === 0 ? 'ล่าสุด · ' : ''}${esc(b.name)}</small></div>${b.url ? `<a class="btn btn-sm" href="${esc(b.url)}" target="_blank" rel="noopener">เปิด</a>` : ''}<button class="btn btn-sm" data-act="bkupPick" data-i="${i}">กู้คืน</button></div>`).join('')
+    : '<div class="muted sm">ยังไม่มีไฟล์สำรอง — กด "สำรองตอนนี้"</div>';
+}
+async function loadBackups() {
+  const j = await (await fetch(`${SCRIPT_URL}?type=backups&token=${encodeURIComponent(token)}&t=${Date.now()}`)).json();
+  if (!j.ok) throw new Error(j.msg || 'โหลดรายการสำรองไม่ได้');
+  BK.rows = j.rows || []; renderBackups();
+}
+Object.assign(A, {
+  bonusSet: () => { go('settings'); setCatCur = 'cust'; applySetView(); setTimeout(() => $('#bonus-set')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 250); },
+  bkupLoad: (_, btn) => run(btn, loadBackups),
+  bkupNow: (_, btn) => run(btn, async () => { const j = await api('BACKUP_NOW'); BK.rows = j.out?.backups || []; renderBackups(); toast('สำรองข้อมูลลง Google Drive แล้ว', 'ok'); }),
+  bkupPick: ({ i }) => {
+    const b = BK.rows[+i]; if (!b) return;
+    BK.sel = b;
+    $('#rb-info').innerHTML = `<div><b>${fmtBk(b.at)}</b><small class="muted">${esc(b.name)}</small></div>`;
+    $('#rb-pass').value = ''; $('#rb-confirm').value = ''; $('#rb-btn').disabled = true;
+    openSheet('sh-restore');
+  },
+  bkupRestore: (_, btn) => run(btn, async () => {
+    const scope = {}; $$('[data-rb]').forEach(x => { scope[x.dataset.rb] = x.checked; });
+    if (!Object.values(scope).some(Boolean)) return toast('เลือกอย่างน้อย 1 อย่าง', 'warn');
+    if (!$('#rb-pass').value) return toast('ใส่รหัสเจ้าของ', 'warn');
+    const j = await api('RESTORE_BACKUP', { id: BK.sel.id, scope, pass: $('#rb-pass').value, confirm: $('#rb-confirm').value.trim() });
+    $('#rb-pass').value = ''; $('#rb-confirm').value = '';
+    closeSheet('sh-restore');
+    BK.rows = j.out?.backups || BK.rows; renderBackups();
+    members = []; HI.at = 0; await pull(true); fillSettings();
+    toast('กู้คืนแล้ว: ' + (j.out?.restored || []).join(' · ') + ' · สภาพก่อนกู้ถูกสำรองไว้ด้วย', 'ok');
+  })
+});
+
 let numResolve = null;
 function askNum(t, m, type = 'number') { $('#num-t').textContent = t; $('#num-m').textContent = m; const i = $('#num-in'); i.type = type; i.inputMode = type === 'text' ? 'text' : 'decimal'; i.style.fontSize = type === 'text' ? '17px' : '26px'; i.value = ''; openSheet('sh-num'); setTimeout(() => i.focus(), 300); return new Promise(r => numResolve = r); }
 /* ═════════ actions v5.0 ═════════ */
@@ -5616,6 +5801,7 @@ document.addEventListener('input', e => {
   else if (id === 'p-amt') { renderPay(); castSoon(); }
   else if (id === 'set-q') { setCatCur = null; applySetView(); }
   else if (id === 'rs-confirm') $('#rs-btn').disabled = e.target.value.trim() !== 'ล้างข้อมูล';
+  else if (id === 'rb-confirm') $('#rb-btn').disabled = e.target.value.trim() !== 'กู้คืน';
   else if (id === 'p-recv') renderPay();
   else if (id === 'bk-name') showTag('#bk-tag', e.target.value);
   else if (id === 'bk-phone') {
