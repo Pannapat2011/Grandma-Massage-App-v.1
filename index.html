@@ -1754,7 +1754,7 @@ html[data-skin=clear] .hero{background:#000;color:#fff}
         </div>
       </div>
       </div>
-      <p class="muted sm center" style="margin-top:24px">ประคบทอง Spa System v6.4</p>
+      <p class="muted sm center" style="margin-top:24px">ประคบทอง Spa System v6.5</p>
     </section>
   </main>
 </div>
@@ -2968,6 +2968,20 @@ async function api(action, data = {}, { silent = false, noQueue = false } = {}) 
     throw e;
   } finally { inflight--; }
 }
+/* v6.5 Optimistic UI: เปลี่ยนจอทันที ส่งเซิร์ฟเวอร์เงียบๆ เบื้องหลัง · ไม่สำเร็จ = เด้งกลับเอง + แจ้ง */
+let OPT = 0;
+async function optimistic(mutate, action, data, failMsg) {
+  const snap = S ? JSON.parse(JSON.stringify(S)) : null;
+  try { mutate(S); renderAll(); } catch (e) {}
+  OPT++;
+  try { return await api(action, data, { silent: true }); }
+  catch (e) {
+    if (snap) { S = snap; renderAll(); }
+    if (e.code !== 'CANCEL') toast((failMsg || 'ทำรายการไม่สำเร็จ') + ' — ย้อนกลับแล้ว · ' + e.message, 'bad');
+    setTimeout(() => pull(true), 300);
+    return null;
+  } finally { OPT--; }
+}
 async function pull(full = false) {
   if (pulling || inflight) return;
   pulling = true;
@@ -2978,6 +2992,7 @@ async function pull(full = false) {
     const j = await (await fetch(SCRIPT_URL + '?' + p)).json();
     if (j.ok === false) throw new Error(j.msg || j.error);
     if (token && j.admin === false) sessionExpired();
+    if (OPT) return true;   // มีรายการที่กำลังส่งอยู่: ไม่เอาข้อมูลเก่าทับจอที่เพิ่งเปลี่ยน
     applyState(j);
     setSync('ok');
     return true;
@@ -5058,7 +5073,7 @@ const A = {
   search: () => openSearch(),
   srGo: ({ i }) => { const r = SR[Number(i)]; closeSheet('sh-search'); if (r) setTimeout(r.fn, 260); },
   insRefresh: (_, btn) => run(btn, async () => { await Promise.all([loadHistory(true), pull(true)]); renderInsights(); }),
-  quickVip: ({ n }, btn) => run(btn, async () => { await api('SET_TAG', { name: n, tag: 'VIP' }); toast(`ติด VIP ให้ ${n}`, 'ok'); renderInsights(); }),
+  quickVip: async ({ n }) => { toast(`ติด VIP ให้ ${n}`, 'ok'); await optimistic(S => { S.ctags = S.ctags || {}; S.ctags[n] = 'VIP'; }, 'SET_TAG', { name: n, tag: 'VIP' }, `ติด VIP ให้ ${n} ไม่สำเร็จ`); if (tab === 'insights') renderInsights(); },
   close: (_, el) => closeSheet(el.closest('.sheet').id),
   cfOk: () => { const r = confirmResolve; confirmResolve = null; closeSheet('sh-confirm'); r && r(true); },
   retry: () => boot(),
@@ -5079,7 +5094,7 @@ const A = {
     openSheet('sh-room');
   },
   qRoomSet: ({ id, room }, btn) => run(btn, async () => { await api('SET_QROOM', { id, room: room || '' }); closeSheet('sh-room'); toast(room ? `ย้ายไป${roomN(room)} แล้ว` : 'เอาออกจากห้องแล้ว', 'ok'); }),
-  roomPrep: ({ room }, btn) => run(btn, async () => { await api('ROOM_PREP', { room }); toast(`${roomN(room)} พร้อมรับลูกค้า`, 'ok'); }),
+  roomPrep: ({ room }) => { optimistic(S => { S.roomSt = S.roomSt || {}; S.roomSt[room] = Object.assign({}, S.roomSt[room], { prep: true, at: now() }); }, 'ROOM_PREP', { room }, `${roomN(room)}: บันทึกเตรียมห้องไม่สำเร็จ`); },
   roomAdd: () => { const el = $('#room-edit'); el.querySelector('[data-empty]')?.remove(); el.insertAdjacentHTML('beforeend', roomRow('', '')); el.lastElementChild.querySelector('input').focus(); },
   roomDel: (_, btn) => { btn.closest('.room-row').remove(); },
   roomSave: (_, btn) => run(btn, async () => {
@@ -5155,7 +5170,7 @@ const A = {
     const ci = cinfoOf(n) || {}; $('#tg-warn').value = ci.warn || ''; $('#tg-health').value = ci.health || '';
     openSheet('sh-tag');
   },
-  setTag: ({ t }, btn) => run(btn, async () => { await api('SET_TAG', { name: TG.n, tag: t }); closeSheet('sh-tag'); toast('บันทึกแท็กลูกค้าแล้ว', 'ok'); }),
+  setTag: ({ t }) => { const n = TG.n; closeSheet('sh-tag'); optimistic(S => { S.ctags = S.ctags || {}; if (!t || t === '👤 ปกติ') delete S.ctags[n]; else S.ctags[n] = t; }, 'SET_TAG', { name: n, tag: t }, 'บันทึกแท็กลูกค้าไม่สำเร็จ'); },
   setTagCustom: (_, btn) => { const t = $('#tg-custom').value.trim(); if (!t) return; A.setTag({ t }, btn); },
 
   // payment
@@ -5330,7 +5345,10 @@ const A = {
   }),
 
   // staff
-  drSt: ({ n, st }, btn) => run(btn, async () => { await api('SET_DR_STATUS', { n, st }); if (st === 'free') toast(`${n} อยู่คิวที่ ${turnNo(n) || '-'}`, 'ok'); }),
+  drSt: async ({ n, st }) => {
+    const j = await optimistic(S => { const d = (S.drs || []).find(x => x.n === n); if (d) { d.st = st; if (st !== 'off') d.in = true; if (st === 'free') d.turnAt = now(); } }, 'SET_DR_STATUS', { n, st }, `เปลี่ยนสถานะ ${n} ไม่สำเร็จ`);
+    if (j && st === 'free') toast(`${n} อยู่คิวที่ ${turnNo(n) || '-'}`, 'ok');
+  },
   reassign: async ({ id }, btn) => {
     const q = findQ(id); if (!q) return;
     const nx = rotation().filter(d => d.n !== q.dr)[0];
@@ -5536,7 +5554,7 @@ Object.assign(A, {
   // QR เช็คชื่อ
   ckQR: () => { openSheet('sh-ckqr'); keepAwake(); ckRefresh(); clearInterval(CK.bar); CK.bar = setInterval(ckBar, 1000); },
   // คำขอ
-  decideLeave: ({ id, ok }, btn) => run(btn, async () => { await api('DECIDE_LEAVE', { id, ok: !!ok }); toast(ok ? 'อนุมัติลาแล้ว แจ้งพนักงานแล้ว' : 'ไม่อนุมัติ · แจ้งพนักงานแล้ว', ok ? 'ok' : ''); }),
+  decideLeave: ({ id, ok }) => optimistic(S => { const l = (S.leaves || []).find(x => x.id === id); if (l) l.st = ok ? 'ok' : 'no'; }, 'DECIDE_LEAVE', { id, ok: !!ok }, 'บันทึกการอนุมัติลาไม่สำเร็จ').then(j => j && toast(ok ? 'อนุมัติลาแล้ว แจ้งพนักงานแล้ว' : 'ไม่อนุมัติ · แจ้งพนักงานแล้ว', ok ? 'ok' : '')),
   decideAdv: async ({ id, ok }, btn) => {
     const a = (S.adv || []).find(x => x.id === id); if (!a) return;
     if (ok && !await confirmDlg({ icon: '💵', title: `จ่ายเงินเบิก ${baht(a.amt)}?`, msg: `ให้ ${a.dr}${a.reason ? ' · ' + a.reason : ''}\nหยิบเงินสดจากลิ้นชัก — ระบบจะหักจากค่ามืองวดนี้ และนับในยอดปิดกะให้`, ok: 'อนุมัติ + จ่ายเงิน', tone: 'ok' })) return;
@@ -5951,7 +5969,7 @@ Object.assign(A, {
   cpnApply: (_, btn) => run(btn, async () => { const c = $('#p-cpn').value.trim().toUpperCase(); PT.cpn = c; try { await ptApply(false); if (c) toast('ใช้คูปองแล้ว', 'ok'); } catch (e) { PT.cpn = ''; ptRender(); throw e; } }),
   wbB: ({ b }) => { WB.b = b; renderWb(); },
   wbReload: (_, btn) => run(btn, () => loadWb(true)),
-  wbMark: ({ n, u }, btn) => run(btn, async () => { await api('WB_MARK', { n, undo: u === '1' ? 1 : 0 }); renderWb(); }),
+  wbMark: async ({ n, u }) => { await optimistic(S => { S.wb = S.wb || {}; if (u === '1') delete S.wb[n]; else S.wb[n] = { at: now(), by: '', code: (S.wb[n] || {}).code || '' }; }, 'WB_MARK', { n, undo: u === '1' ? 1 : 0 }, 'บันทึกการติดต่อไม่สำเร็จ'); renderWb(); },
   wbSend: ({ n, d }, btn) => run(btn, async () => {
     const amt = Number(S.cfg?.wbCoupon) || 0;
     const j = await api('WB_MARK', { n, coupon: amt > 0 ? 1 : 0, amt });
@@ -6038,7 +6056,7 @@ Object.assign(A, {
   delWait: async ({ id }, btn) => {
     const w = (S.wait || []).find(x => x.id === id); if (!w) return;
     if (!await confirmDlg({ icon: '🚶', title: `ลบคุณ${w.n} ออกจากคิวรอ?`, msg: `รอมา ${Math.floor((now() - w.at) / 60000)} นาที`, ok: 'ลูกค้ากลับก่อน', tone: 'danger' })) return;
-    run(btn, async () => { await api('DEL_WAIT', { id, left: true }); toast('ลบแล้ว'); });
+    optimistic(S => { S.wait = (S.wait || []).filter(x => x.id !== id); }, 'DEL_WAIT', { id, left: true }, `ลบคุณ${w.n} ไม่สำเร็จ`);
   },
   // ลงคิว extras
   wAddon: ({ i }) => { const n = Number(i); W.addons = (W.addons || []).includes(n) ? W.addons.filter(x => x !== n) : [...(W.addons || []), n]; W.touched = false; renderWalkin(); },
