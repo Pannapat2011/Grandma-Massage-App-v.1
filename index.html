@@ -27,6 +27,52 @@ function skinApply(id) {
   return s;
 }
 
+/* v6.7 ธีมเทศกาล: เปลี่ยนเองตามวัน (เวลาไทย) · เจ้าของปิดได้ */
+var FESTS = [{"id": "fest-father", "n": "วันพ่อ", "d": "5 ธ.ค. · เหลืองพุทธรักษา", "tone": "light", "sw": ["#FFF8E1", "#FFFFFF", "#8A6200", "#3A2A00"], "font": "Sarabun:wght@400;500;600;700&family=Taviraj:wght@600;700", "fest": 1, "greet": "รักพ่อ · วันพ่อแห่งชาติ 5 ธันวาคม", "p": ["petal"], "pk": "fall"}, {"id": "fest-xmas", "n": "คริสต์มาส", "d": "20–26 ธ.ค. · เขียวสน แดง หิมะ", "tone": "dark", "sw": ["#0E2A20", "#173D2F", "#F75A66", "#F7F1E3"], "font": "Sarabun:wght@400;500;600;700&family=Mitr:wght@500;600", "fest": 1, "greet": "สุขสันต์วันคริสต์มาส", "p": ["snow"], "pk": "fall"}, {"id": "fest-newyear", "n": "ปีใหม่", "d": "27 ธ.ค.–3 ม.ค. · ทองแชมเปญ คืนพลุ", "tone": "dark", "sw": ["#0B1030", "#151E4D", "#F2C14E", "#F5F3FF"], "font": "Sarabun:wght@400;500;600;700&family=Kanit:wght@600;700", "fest": 1, "greet": "สวัสดีปีใหม่ ขอให้สุขภาพแข็งแรงตลอดปี", "p": ["star"], "pk": "twinkle"}, {"id": "fest-cny", "n": "ตรุษจีน", "d": "ตามปฏิทินจีน · แดงมงคล ทอง", "tone": "dark", "sw": ["#6E0B10", "#8A141B", "#F7C948", "#FFF1D6"], "font": "Sarabun:wght@400;500;600;700&family=Chonburi", "fest": 1, "greet": "ซินเจียยู่อี่ ซินนี้ฮวดใช้", "p": ["blossom", "coin"], "pk": "fall"}, {"id": "fest-valentine", "n": "วาเลนไทน์", "d": "12–14 ก.พ. · ชมพูกุหลาบ", "tone": "light", "sw": ["#FFF3F5", "#FFFFFF", "#D81F5A", "#3A0F1F"], "font": "Sarabun:wght@400;500;600;700&family=Charmonman:wght@700", "fest": 1, "greet": "สุขสันต์วันแห่งความรัก ดูแลคนที่คุณรักด้วยการนวดผ่อนคลาย", "p": ["heart"], "pk": "rise"}, {"id": "fest-songkran", "n": "สงกรานต์", "d": "10–16 เม.ย. · ฟ้าน้ำ ลายดอก", "tone": "light", "sw": ["#EAF7F8", "#FFFFFF", "#087C88", "#07323A"], "font": "Sarabun:wght@400;500;600;700&family=Mali:wght@600;700", "fest": 1, "greet": "สุขสันต์วันสงกรานต์ สวัสดีปีใหม่ไทย", "p": ["drop"], "pk": "fall"}, {"id": "fest-mother", "n": "วันแม่", "d": "12 ส.ค. · ฟ้าอ่อน ดอกมะลิ", "tone": "light", "sw": ["#EEF4FD", "#FFFFFF", "#2F64C9", "#12254A"], "font": "Sarabun:wght@400;500;600;700&family=Pridi:wght@500;600", "fest": 1, "greet": "รักแม่ · วันแม่แห่งชาติ 12 สิงหาคม", "p": ["jasmine"], "pk": "fall"}, {"id": "fest-halloween", "n": "ฮาโลวีน", "d": "28–31 ต.ค. · ม่วงค่ำ ส้มฟักทอง", "tone": "dark", "sw": ["#160F1E", "#251A33", "#FF7A1A", "#F6EEDD"], "font": "Sarabun:wght@400;500;600;700&family=Kanit:wght@700;800", "fest": 1, "greet": "สุขสันต์วันฮาโลวีน", "p": ["leaf", "bat"], "pk": "drift"}, {"id": "fest-loy", "n": "ลอยกระทง", "d": "คืนเพ็ญเดือน 12 · ราตรีริมน้ำ แสงเทียน", "tone": "dark", "sw": ["#08162E", "#102547", "#FFB547", "#F3EBD8"], "font": "Sarabun:wght@400;500;600;700&family=Pattaya", "fest": 1, "greet": "สุขสันต์วันลอยกระทง", "p": ["glow"], "pk": "rise"}];
+SKINS = SKINS.concat(FESTS);
+var FEST_CNY = { 2026: '02-17', 2027: '02-06', 2028: '01-26', 2029: '02-13', 2030: '02-03', 2031: '01-23', 2032: '02-11', 2033: '01-31', 2034: '02-19', 2035: '02-08' };
+var FEST_LOY = { 2026: '11-24', 2027: '11-13', 2028: '11-01', 2029: '11-20', 2030: '11-09', 2031: '11-17' };
+function festToday(ms) { var t = new Date((ms || new Date().getTime()) + 7 * 36e5); return { y: t.getUTCFullYear(), m: t.getUTCMonth() + 1, d: t.getUTCDate() }; }
+function festOf(dt) {
+  var md = dt.m * 100 + dt.d;
+  function near(tbl, before, after) { var s = tbl[dt.y]; if (!s) return false; var c = Date.UTC(dt.y, +s.slice(0, 2) - 1, +s.slice(3)), x = Date.UTC(dt.y, dt.m - 1, dt.d), df = (x - c) / 864e5; return df >= -before && df <= after; }
+  if (md >= 1203 && md <= 1205) return 'fest-father';
+  if (md >= 1220 && md <= 1226) return 'fest-xmas';
+  if (md >= 1227 || md <= 103) return 'fest-newyear';
+  if (near(FEST_CNY, 1, 2)) return 'fest-cny';
+  if (md >= 212 && md <= 214) return 'fest-valentine';
+  if (md >= 410 && md <= 416) return 'fest-songkran';
+  if (md >= 810 && md <= 812) return 'fest-mother';
+  if (md >= 1028 && md <= 1031) return 'fest-halloween';
+  if (near(FEST_LOY, 1, 2)) return 'fest-loy';
+  return '';
+}
+var FEST_PREVIEW = '';
+function festPick(cfg, ms) { if (FEST_PREVIEW) return FEST_PREVIEW; if (cfg && cfg.auto === false) return ''; return festOf(festToday(ms)); }
+function festMeta(id) { for (var i = 0; i < FESTS.length; i++) if (FESTS[i].id === id) return FESTS[i]; return null; }
+var FEST_DECO = '';
+function festDeco(id, anim) {
+  var key = (id || '') + (anim === false ? '0' : '1');
+  if (key === FEST_DECO && (!id || document.getElementById('fest-deco'))) return;
+  FEST_DECO = key;
+  var old = document.getElementById('fest-deco'); if (old) old.parentNode.removeChild(old);
+  var f = festMeta(id); if (!f || !document.body) return;
+  var el = document.createElement('div');
+  el.id = 'fest-deco'; el.setAttribute('aria-hidden', 'true');
+  el.className = 'fd-' + f.id.slice(5) + ' k-' + f.pk;
+  var h = '<div class="fest-band"></div>';
+  if (anim !== false) {
+    var n = window.innerWidth < 600 ? 9 : 14;
+    for (var i = 0; i < n; i++) {
+      var k = f.p[i % f.p.length], s = 10 + Math.round(Math.random() * 9), x = Math.round(Math.random() * 60 - 30);
+      h += '<span class="fp p-' + k + '" style="left:' + (Math.random() * 100).toFixed(1) + '%;--s:' + s + 'px;--x:' + x + 'px;--t:' + (9 + Math.random() * 9).toFixed(1) + 's;--dl:-' + (Math.random() * 18).toFixed(1) + 's;--o:' + (0.5 + Math.random() * 0.35).toFixed(2) + ';--y:' + (5 + Math.random() * 80).toFixed(0) + '%"></span>';
+    }
+  }
+  el.innerHTML = h;
+  document.body.appendChild(el);
+}
+function festGreetHtml(id) { var f = festMeta(id); if (!f) return ''; return '<div class="fest-greet g-' + f.id.slice(5) + '" role="note"><i aria-hidden="true"></i><span>' + f.greet + '</span></div>'; }
+
 try{var __sk=localStorage.getItem('spa_skin_eff');if(__sk&&!/[?&]mode=(customer|receipt|queue)(&|$)/.test(location.search))skinApply(__sk);}catch(e){}</script>
 <script>window.SPA_LOGO="data:image/png;base64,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";</script>
 <style>
@@ -1087,6 +1133,117 @@ html[data-skin=herbal] .hero{background:#2F5E2C;color:#F3F7EA;border-radius:28px
 html[data-skin=lagoon] .hero{background:rgba(255,255,255,.20);color:#F2FAFF;border:1px solid rgba(255,255,255,.35);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
 html[data-skin=clear] .hero{background:#000;color:#fff}
 /* v6.4 จบธีม */
+/* v6.7 ธีมเทศกาล 9 แบบ (สร้างจาก fest/gen.py) */
+html[data-skin=fest-father]{--bg:#FFF8E1;--bg2:#FDEFC2;--line:rgba(0,0,0,.12);--line2:rgba(0,0,0,.24);--ink:#3A2A00;--ink2:#574000;--muted:#7A6630;--gold:#8A6200;--gold2:#F4C20D;--stain:#8A6200;--stain-soft:rgba(138,98,0,.22);--stain-faint:rgba(138,98,0,.10);--ok:#1E7B45;--ok-soft:rgba(30,123,69,0.14);--warn:#8A5300;--warn-soft:rgba(138,83,0,0.14);--bad:#B3261E;--bad-soft:rgba(179,38,30,0.13);--info:#1F5FBF;--on-ink:#FFFFFF;--r:12px;--fb:'Sarabun';--fh:'Taviraj';--surface:#FFFFFF;--surface2:#FFFBEF;--gold-soft:rgba(138,98,0,.16);--info-soft:rgba(31,95,191,0.12);--rs:10px;--shadow:0 1px 1px rgba(0,0,0,.03),0 1px 2px rgba(0,0,0,.06);--shadow-lg:0 2px 6px rgba(0,0,0,.06),0 24px 60px -18px rgba(0,0,0,.25)}
+html[data-skin=fest-father] body{background-color:var(--bg);background-image:radial-gradient(circle at 90% 6%,rgba(244,194,13,.22),transparent 32%),radial-gradient(rgba(176,125,0,.10) 2px,transparent 3px);background-size:auto,24px 24px;background-attachment:fixed}
+html[data-skin=fest-father] h1,html[data-skin=fest-father] h2{color:var(--gold);letter-spacing:.005em}
+html[data-skin=fest-father] .card{border:1px solid var(--line2)!important}
+html[data-skin=fest-father] .btn-primary,html[data-skin=fest-father] .btn-gold,html[data-skin=fest-father] #b-send,html[data-skin=fest-father] #m-go{background:var(--stain)!important;color:var(--on-ink)!important;border:1px solid var(--stain)!important}
+html[data-skin=fest-father] .chip.on,html[data-skin=fest-father] .seg .on,html[data-skin=fest-father] .day.on{background:var(--stain)!important;color:var(--on-ink)!important;border-color:var(--stain)!important}
+html[data-skin=fest-father] .hero{background:linear-gradient(160deg,#F6CE3A,#D99A00);color:#2E2200}
+.fd-father .fest-band{background:repeating-linear-gradient(90deg,#F4C20D 0 18px,#FFF3B8 18px 26px,#E0A400 26px 44px)}
+html[data-skin=fest-xmas]{--bg:#0E2A20;--bg2:#123327;--line:rgba(255,255,255,.14);--line2:rgba(255,255,255,.30);--ink:#F7F1E3;--ink2:#E3DCC9;--muted:#A9BBA9;--gold:#E8C268;--gold2:#FF6B7D;--stain:#F75A66;--stain-soft:rgba(247,90,102,.22);--stain-faint:rgba(247,90,102,.10);--ok:#8EE3A1;--ok-soft:rgba(142,227,161,0.14);--warn:#FFC56B;--warn-soft:rgba(255,197,107,0.14);--bad:#FF8A80;--bad-soft:rgba(255,138,128,0.13);--info:#9CC2FF;--on-ink:#0E2A20;--r:12px;--fb:'Sarabun';--fh:'Mitr';--surface:#173D2F;--surface2:#1D4838;--gold-soft:rgba(232,194,104,.16);--info-soft:rgba(156,194,255,0.12);--rs:10px;--shadow:0 1px 2px rgba(0,0,0,.35);--shadow-lg:0 2px 6px rgba(0,0,0,.35),0 24px 60px -18px rgba(0,0,0,.7)}
+html[data-skin=fest-xmas] body{background-color:var(--bg);background-image:radial-gradient(circle at 88% 4%,rgba(232,194,104,.20),transparent 30%),radial-gradient(circle at 8% 96%,rgba(215,38,61,.20),transparent 36%);background-size:auto,auto;background-attachment:fixed}
+html[data-skin=fest-xmas] h1,html[data-skin=fest-xmas] h2{color:var(--gold);letter-spacing:.005em}
+html[data-skin=fest-xmas] .card{border:1px solid var(--line2)!important}
+html[data-skin=fest-xmas] .btn-primary,html[data-skin=fest-xmas] .btn-gold,html[data-skin=fest-xmas] #b-send,html[data-skin=fest-xmas] #m-go{background:var(--stain)!important;color:var(--on-ink)!important;border:1px solid var(--stain)!important}
+html[data-skin=fest-xmas] .chip.on,html[data-skin=fest-xmas] .seg .on,html[data-skin=fest-xmas] .day.on{background:var(--stain)!important;color:var(--on-ink)!important;border-color:var(--stain)!important}
+html[data-skin=fest-xmas] .hero{background:linear-gradient(160deg,#C8243A,#7E1022);color:#FFFFFF}
+.fd-xmas .fest-band{background:repeating-linear-gradient(135deg,#D7263D 0 10px,#F7F1E3 10px 20px)}
+html[data-skin=fest-newyear]{--bg:#0B1030;--bg2:#10173F;--line:rgba(255,255,255,.14);--line2:rgba(255,255,255,.30);--ink:#F5F3FF;--ink2:#DCD9F2;--muted:#A4A6CC;--gold:#F2C14E;--gold2:#8FD3FF;--stain:#F2C14E;--stain-soft:rgba(242,193,78,.22);--stain-faint:rgba(242,193,78,.10);--ok:#8EE3A1;--ok-soft:rgba(142,227,161,0.14);--warn:#FFC56B;--warn-soft:rgba(255,197,107,0.14);--bad:#FF8A80;--bad-soft:rgba(255,138,128,0.13);--info:#9CC2FF;--on-ink:#0B1030;--r:12px;--fb:'Sarabun';--fh:'Kanit';--surface:#151E4D;--surface2:#1C275C;--gold-soft:rgba(242,193,78,.16);--info-soft:rgba(156,194,255,0.12);--rs:10px;--shadow:0 1px 2px rgba(0,0,0,.35);--shadow-lg:0 2px 6px rgba(0,0,0,.35),0 24px 60px -18px rgba(0,0,0,.7)}
+html[data-skin=fest-newyear] body{background-color:var(--bg);background-image:radial-gradient(circle at 85% 0,rgba(242,193,78,.22),transparent 34%),radial-gradient(rgba(255,255,255,.45) 1px,transparent 1.6px),radial-gradient(rgba(242,193,78,.35) 1px,transparent 1.6px);background-size:auto,37px 37px,53px 53px;background-attachment:fixed}
+html[data-skin=fest-newyear] h1,html[data-skin=fest-newyear] h2{color:var(--gold);letter-spacing:.005em}
+html[data-skin=fest-newyear] .card{border:1px solid var(--line2)!important}
+html[data-skin=fest-newyear] .btn-primary,html[data-skin=fest-newyear] .btn-gold,html[data-skin=fest-newyear] #b-send,html[data-skin=fest-newyear] #m-go{background:var(--stain)!important;color:var(--on-ink)!important;border:1px solid var(--stain)!important}
+html[data-skin=fest-newyear] .chip.on,html[data-skin=fest-newyear] .seg .on,html[data-skin=fest-newyear] .day.on{background:var(--stain)!important;color:var(--on-ink)!important;border-color:var(--stain)!important}
+html[data-skin=fest-newyear] .hero{background:linear-gradient(160deg,#F5CF6E,#C8962A);color:#0B1030}
+.fd-newyear .fest-band{background:repeating-linear-gradient(90deg,#F2C14E 0 12px,#C9CCE8 12px 18px,#8FD3FF 18px 26px,#FF8FB1 26px 32px)}
+html[data-skin=fest-cny]{--bg:#6E0B10;--bg2:#7C0F15;--line:rgba(255,255,255,.14);--line2:rgba(255,255,255,.30);--ink:#FFF1D6;--ink2:#F6DDB0;--muted:#E8BE8E;--gold:#F7C948;--gold2:#FFD97A;--stain:#F7C948;--stain-soft:rgba(247,201,72,.22);--stain-faint:rgba(247,201,72,.10);--ok:#8EE3A1;--ok-soft:rgba(142,227,161,0.14);--warn:#FFC56B;--warn-soft:rgba(255,197,107,0.14);--bad:#FF8A80;--bad-soft:rgba(255,138,128,0.13);--info:#9CC2FF;--on-ink:#5A0A0D;--r:12px;--fb:'Sarabun';--fh:'Chonburi';--surface:#8A141B;--surface2:#9A1C22;--gold-soft:rgba(247,201,72,.16);--info-soft:rgba(156,194,255,0.12);--rs:10px;--shadow:0 1px 2px rgba(0,0,0,.35);--shadow-lg:0 2px 6px rgba(0,0,0,.35),0 24px 60px -18px rgba(0,0,0,.7)}
+html[data-skin=fest-cny] body{background-color:var(--bg);background-image:radial-gradient(circle at 50% 100%,transparent 10px,rgba(247,201,72,.10) 11px,transparent 12.5px);background-size:26px 13px;background-attachment:fixed}
+html[data-skin=fest-cny] h1,html[data-skin=fest-cny] h2{color:var(--gold);letter-spacing:.005em}
+html[data-skin=fest-cny] .card{border:1px solid var(--line2)!important}
+html[data-skin=fest-cny] .btn-primary,html[data-skin=fest-cny] .btn-gold,html[data-skin=fest-cny] #b-send,html[data-skin=fest-cny] #m-go{background:var(--stain)!important;color:var(--on-ink)!important;border:1px solid var(--stain)!important}
+html[data-skin=fest-cny] .chip.on,html[data-skin=fest-cny] .seg .on,html[data-skin=fest-cny] .day.on{background:var(--stain)!important;color:var(--on-ink)!important;border-color:var(--stain)!important}
+html[data-skin=fest-cny] .hero{background:linear-gradient(160deg,#F7C948,#C9921C);color:#5A0A0D}
+.fd-cny .fest-band{background:repeating-linear-gradient(90deg,#F7C948 0 22px,#B3121A 22px 30px)}
+html[data-skin=fest-valentine]{--bg:#FFF3F5;--bg2:#FDE4E9;--line:rgba(0,0,0,.12);--line2:rgba(0,0,0,.24);--ink:#3A0F1F;--ink2:#5A2235;--muted:#8A5566;--gold:#B3124F;--gold2:#FF7A9A;--stain:#D81F5A;--stain-soft:rgba(216,31,90,.22);--stain-faint:rgba(216,31,90,.10);--ok:#1E7B45;--ok-soft:rgba(30,123,69,0.14);--warn:#8A5300;--warn-soft:rgba(138,83,0,0.14);--bad:#B3261E;--bad-soft:rgba(179,38,30,0.13);--info:#1F5FBF;--on-ink:#FFFFFF;--r:12px;--fb:'Sarabun';--fh:'Charmonman';--surface:#FFFFFF;--surface2:#FFF8F9;--gold-soft:rgba(179,18,79,.16);--info-soft:rgba(31,95,191,0.12);--rs:10px;--shadow:0 1px 1px rgba(0,0,0,.03),0 1px 2px rgba(0,0,0,.06);--shadow-lg:0 2px 6px rgba(0,0,0,.06),0 24px 60px -18px rgba(0,0,0,.25)}
+html[data-skin=fest-valentine] body{background-color:var(--bg);background-image:radial-gradient(circle at 92% 6%,rgba(255,122,154,.22),transparent 32%),radial-gradient(rgba(216,31,90,.08) 2px,transparent 3px);background-size:auto,26px 26px;background-attachment:fixed}
+html[data-skin=fest-valentine] h1,html[data-skin=fest-valentine] h2{color:var(--gold);letter-spacing:.005em}
+html[data-skin=fest-valentine] .card{border:1px solid var(--line2)!important}
+html[data-skin=fest-valentine] .btn-primary,html[data-skin=fest-valentine] .btn-gold,html[data-skin=fest-valentine] #b-send,html[data-skin=fest-valentine] #m-go{background:var(--stain)!important;color:var(--on-ink)!important;border:1px solid var(--stain)!important}
+html[data-skin=fest-valentine] .chip.on,html[data-skin=fest-valentine] .seg .on,html[data-skin=fest-valentine] .day.on{background:var(--stain)!important;color:var(--on-ink)!important;border-color:var(--stain)!important}
+html[data-skin=fest-valentine] .hero{background:linear-gradient(160deg,#F0457A,#B3124F);color:#FFFFFF}
+.fd-valentine .fest-band{background:repeating-linear-gradient(90deg,#D81F5A 0 16px,#FFC2D1 16px 24px,#FF7A9A 24px 40px)}
+html[data-skin=fest-songkran]{--bg:#EAF7F8;--bg2:#D6F0F2;--line:rgba(0,0,0,.12);--line2:rgba(0,0,0,.24);--ink:#07323A;--ink2:#0E4A55;--muted:#456F77;--gold:#087C88;--gold2:#FF6F91;--stain:#087C88;--stain-soft:rgba(8,124,136,.22);--stain-faint:rgba(8,124,136,.10);--ok:#1E7B45;--ok-soft:rgba(30,123,69,0.14);--warn:#8A5300;--warn-soft:rgba(138,83,0,0.14);--bad:#B3261E;--bad-soft:rgba(179,38,30,0.13);--info:#1F5FBF;--on-ink:#FFFFFF;--r:12px;--fb:'Sarabun';--fh:'Mali';--surface:#FFFFFF;--surface2:#F4FBFC;--gold-soft:rgba(8,124,136,.16);--info-soft:rgba(31,95,191,0.12);--rs:10px;--shadow:0 1px 1px rgba(0,0,0,.03),0 1px 2px rgba(0,0,0,.06);--shadow-lg:0 2px 6px rgba(0,0,0,.06),0 24px 60px -18px rgba(0,0,0,.25)}
+html[data-skin=fest-songkran] body{background-color:var(--bg);background-image:radial-gradient(circle at 50% 0,transparent 12px,rgba(8,124,136,.10) 13px,transparent 14.5px),radial-gradient(circle at 90% 8%,rgba(255,111,145,.16),transparent 30%);background-size:30px 15px,auto;background-attachment:fixed}
+html[data-skin=fest-songkran] h1,html[data-skin=fest-songkran] h2{color:var(--gold);letter-spacing:.005em}
+html[data-skin=fest-songkran] .card{border:1px solid var(--line2)!important}
+html[data-skin=fest-songkran] .btn-primary,html[data-skin=fest-songkran] .btn-gold,html[data-skin=fest-songkran] #b-send,html[data-skin=fest-songkran] #m-go{background:var(--stain)!important;color:var(--on-ink)!important;border:1px solid var(--stain)!important}
+html[data-skin=fest-songkran] .chip.on,html[data-skin=fest-songkran] .seg .on,html[data-skin=fest-songkran] .day.on{background:var(--stain)!important;color:var(--on-ink)!important;border-color:var(--stain)!important}
+html[data-skin=fest-songkran] .hero{background:linear-gradient(160deg,#16A3B3,#08626C);color:#FFFFFF}
+.fd-songkran .fest-band{background:repeating-linear-gradient(90deg,#FF6F91 0 12px,#FFD166 12px 22px,#2BB6C4 22px 36px,#7ED957 36px 44px)}
+html[data-skin=fest-mother]{--bg:#EEF4FD;--bg2:#DDE8FA;--line:rgba(0,0,0,.12);--line2:rgba(0,0,0,.24);--ink:#12254A;--ink2:#213A6B;--muted:#52668C;--gold:#2A5BB8;--gold2:#9DBBF0;--stain:#2F64C9;--stain-soft:rgba(47,100,201,.22);--stain-faint:rgba(47,100,201,.10);--ok:#1E7B45;--ok-soft:rgba(30,123,69,0.14);--warn:#8A5300;--warn-soft:rgba(138,83,0,0.14);--bad:#B3261E;--bad-soft:rgba(179,38,30,0.13);--info:#1F5FBF;--on-ink:#FFFFFF;--r:12px;--fb:'Sarabun';--fh:'Pridi';--surface:#FFFFFF;--surface2:#F6F9FF;--gold-soft:rgba(42,91,184,.16);--info-soft:rgba(31,95,191,0.12);--rs:10px;--shadow:0 1px 1px rgba(0,0,0,.03),0 1px 2px rgba(0,0,0,.06);--shadow-lg:0 2px 6px rgba(0,0,0,.06),0 24px 60px -18px rgba(0,0,0,.25)}
+html[data-skin=fest-mother] body{background-color:var(--bg);background-image:radial-gradient(circle at 90% 6%,rgba(157,187,240,.35),transparent 34%),radial-gradient(rgba(47,100,201,.08) 2px,transparent 3px);background-size:auto,22px 22px;background-attachment:fixed}
+html[data-skin=fest-mother] h1,html[data-skin=fest-mother] h2{color:var(--gold);letter-spacing:.005em}
+html[data-skin=fest-mother] .card{border:1px solid var(--line2)!important}
+html[data-skin=fest-mother] .btn-primary,html[data-skin=fest-mother] .btn-gold,html[data-skin=fest-mother] #b-send,html[data-skin=fest-mother] #m-go{background:var(--stain)!important;color:var(--on-ink)!important;border:1px solid var(--stain)!important}
+html[data-skin=fest-mother] .chip.on,html[data-skin=fest-mother] .seg .on,html[data-skin=fest-mother] .day.on{background:var(--stain)!important;color:var(--on-ink)!important;border-color:var(--stain)!important}
+html[data-skin=fest-mother] .hero{background:linear-gradient(160deg,#4A7FE0,#21489A);color:#FFFFFF}
+.fd-mother .fest-band{background:repeating-linear-gradient(90deg,#2F64C9 0 18px,#FFFFFF 18px 24px,#9DBBF0 24px 40px)}
+html[data-skin=fest-halloween]{--bg:#160F1E;--bg2:#1D1428;--line:rgba(255,255,255,.14);--line2:rgba(255,255,255,.30);--ink:#F6EEDD;--ink2:#E2D6BF;--muted:#A795B8;--gold:#FF8A1F;--gold2:#9BE15D;--stain:#FF7A1A;--stain-soft:rgba(255,122,26,.22);--stain-faint:rgba(255,122,26,.10);--ok:#8EE3A1;--ok-soft:rgba(142,227,161,0.14);--warn:#FFC56B;--warn-soft:rgba(255,197,107,0.14);--bad:#FF8A80;--bad-soft:rgba(255,138,128,0.13);--info:#9CC2FF;--on-ink:#160F1E;--r:12px;--fb:'Sarabun';--fh:'Kanit';--surface:#251A33;--surface2:#2E2140;--gold-soft:rgba(255,138,31,.16);--info-soft:rgba(156,194,255,0.12);--rs:10px;--shadow:0 1px 2px rgba(0,0,0,.35);--shadow-lg:0 2px 6px rgba(0,0,0,.35),0 24px 60px -18px rgba(0,0,0,.7)}
+html[data-skin=fest-halloween] body{background-color:var(--bg);background-image:radial-gradient(circle at 50% 120%,rgba(255,122,26,.22),transparent 45%),radial-gradient(circle at 10% 0,rgba(155,93,229,.22),transparent 35%);background-size:auto,auto;background-attachment:fixed}
+html[data-skin=fest-halloween] h1,html[data-skin=fest-halloween] h2{color:var(--gold);letter-spacing:.005em}
+html[data-skin=fest-halloween] .card{border:1px solid var(--line2)!important}
+html[data-skin=fest-halloween] .btn-primary,html[data-skin=fest-halloween] .btn-gold,html[data-skin=fest-halloween] #b-send,html[data-skin=fest-halloween] #m-go{background:var(--stain)!important;color:var(--on-ink)!important;border:1px solid var(--stain)!important}
+html[data-skin=fest-halloween] .chip.on,html[data-skin=fest-halloween] .seg .on,html[data-skin=fest-halloween] .day.on{background:var(--stain)!important;color:var(--on-ink)!important;border-color:var(--stain)!important}
+html[data-skin=fest-halloween] .hero{background:linear-gradient(160deg,#FF8A1F,#C24E00);color:#160F1E}
+.fd-halloween .fest-band{background:repeating-linear-gradient(90deg,#FF7A1A 0 14px,#160F1E 14px 20px,#9B5DE5 20px 34px,#160F1E 34px 40px)}
+html[data-skin=fest-loy]{--bg:#08162E;--bg2:#0C1D3A;--line:rgba(255,255,255,.14);--line2:rgba(255,255,255,.30);--ink:#F3EBD8;--ink2:#E0D5BA;--muted:#93A3BF;--gold:#FFC66B;--gold2:#7FD1C7;--stain:#FFB547;--stain-soft:rgba(255,181,71,.22);--stain-faint:rgba(255,181,71,.10);--ok:#8EE3A1;--ok-soft:rgba(142,227,161,0.14);--warn:#FFC56B;--warn-soft:rgba(255,197,107,0.14);--bad:#FF8A80;--bad-soft:rgba(255,138,128,0.13);--info:#9CC2FF;--on-ink:#08162E;--r:12px;--fb:'Sarabun';--fh:'Pattaya';--surface:#102547;--surface2:#163056;--gold-soft:rgba(255,198,107,.16);--info-soft:rgba(156,194,255,0.12);--rs:10px;--shadow:0 1px 2px rgba(0,0,0,.35);--shadow-lg:0 2px 6px rgba(0,0,0,.35),0 24px 60px -18px rgba(0,0,0,.7)}
+html[data-skin=fest-loy] body{background-color:var(--bg);background-image:radial-gradient(circle at 86% 9%,rgba(255,244,214,.55) 0 30px,rgba(255,198,107,.16) 32px,transparent 150px),linear-gradient(180deg,transparent 70%,rgba(127,209,199,.10));background-size:auto,auto;background-attachment:fixed}
+html[data-skin=fest-loy] h1,html[data-skin=fest-loy] h2{color:var(--gold);letter-spacing:.005em}
+html[data-skin=fest-loy] .card{border:1px solid var(--line2)!important}
+html[data-skin=fest-loy] .btn-primary,html[data-skin=fest-loy] .btn-gold,html[data-skin=fest-loy] #b-send,html[data-skin=fest-loy] #m-go{background:var(--stain)!important;color:var(--on-ink)!important;border:1px solid var(--stain)!important}
+html[data-skin=fest-loy] .chip.on,html[data-skin=fest-loy] .seg .on,html[data-skin=fest-loy] .day.on{background:var(--stain)!important;color:var(--on-ink)!important;border-color:var(--stain)!important}
+html[data-skin=fest-loy] .hero{background:linear-gradient(160deg,#FFC66B,#D98A1C);color:#08162E}
+.fd-loy .fest-band{background:repeating-linear-gradient(90deg,#FFB547 0 6px,#08162E 6px 16px)}
+#fest-deco .fp.p-snow{background-image:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23FFFFFF%27 stroke-width=%272%27 stroke-linecap=%27round%27%3E%3Cpath d=%27M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M9 4l3 2 3-2M9 20l3-2 3 2%27/%3E%3C/svg%3E")}
+#fest-deco .fp.p-star{background-image:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Cpath fill=%27%23F2C14E%27 d=%27M12 0l2.6 9.4L24 12l-9.4 2.6L12 24l-2.6-9.4L0 12l9.4-2.6z%27/%3E%3C/svg%3E")}
+#fest-deco .fp.p-blossom{background-image:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Cg fill=%27%23FFB3C1%27%3E%3Ccircle cx=%2712%27 cy=%275.5%27 r=%274.5%27/%3E%3Ccircle cx=%2718.2%27 cy=%2710%27 r=%274.5%27/%3E%3Ccircle cx=%2715.8%27 cy=%2717.4%27 r=%274.5%27/%3E%3Ccircle cx=%278.2%27 cy=%2717.4%27 r=%274.5%27/%3E%3Ccircle cx=%275.8%27 cy=%2710%27 r=%274.5%27/%3E%3C/g%3E%3Ccircle cx=%2712%27 cy=%2712%27 r=%273%27 fill=%27%23F7C948%27/%3E%3C/svg%3E")}
+#fest-deco .fp.p-heart{background-image:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Cpath fill=%27%23E0245E%27 d=%27M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z%27/%3E%3C/svg%3E")}
+#fest-deco .fp.p-drop{background-image:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Cpath fill=%27%232BB6C4%27 fill-opacity=%27.85%27 d=%27M12 2C9 7 6 10.5 6 14a6 6 0 0 0 12 0c0-3.5-3-7-6-12z%27/%3E%3Cpath fill=%27%23fff%27 fill-opacity=%27.7%27 d=%27M9.5 13.5a2.5 2.5 0 0 0 2 2.9%27/%3E%3C/svg%3E")}
+#fest-deco .fp.p-jasmine{background-image:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Cg fill=%27%23FFFFFF%27 stroke=%27%23C9D8F2%27 stroke-width=%27.8%27%3E%3Cellipse cx=%2712%27 cy=%276%27 rx=%273%27 ry=%275%27/%3E%3Cellipse cx=%2712%27 cy=%276%27 rx=%273%27 ry=%275%27 transform=%27rotate(72 12 12)%27/%3E%3Cellipse cx=%2712%27 cy=%276%27 rx=%273%27 ry=%275%27 transform=%27rotate(144 12 12)%27/%3E%3Cellipse cx=%2712%27 cy=%276%27 rx=%273%27 ry=%275%27 transform=%27rotate(216 12 12)%27/%3E%3Cellipse cx=%2712%27 cy=%276%27 rx=%273%27 ry=%275%27 transform=%27rotate(288 12 12)%27/%3E%3C/g%3E%3Ccircle cx=%2712%27 cy=%2712%27 r=%272%27 fill=%27%23F6E7A6%27/%3E%3C/svg%3E")}
+#fest-deco .fp.p-bat{background-image:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 16%27%3E%3Cpath fill=%27%232A1A3A%27 d=%27M16 5c1-2 2-3 2-3l1 3c2-2 6-3 8-2-2 1-3 3-3 5 2-1 5 0 8 2-4 0-7 2-9 5-1-2-3-3-5-3h-4c-2 0-4 1-5 3-2-3-5-5-9-5 3-2 6-3 8-2 0-2-1-4-3-5 2-1 6 0 8 2l1-3s1 1 2 3z%27/%3E%3C/svg%3E")}
+#fest-deco .fp.p-leaf{background-image:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Cpath fill=%27%23FF8A1F%27 d=%27M12 2l2 5 5-2-2 5 5 2-5 2 2 5-5-2-2 5-2-5-5 2 2-5-5-2 5-2-2-5 5 2z%27/%3E%3C/svg%3E")}
+#fest-deco .fp.p-petal{background-image:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Cpath fill=%27%23F4C20D%27 d=%27M12 2c4 3 6 7 5 12-1 4-3 7-5 8-2-1-4-4-5-8-1-5 1-9 5-12z%27/%3E%3Cpath fill=%27%23E0A400%27 d=%27M12 6v14%27 stroke=%27%23E0A400%27 stroke-width=%27.8%27/%3E%3C/svg%3E")}
+#fest-deco .fp.p-coin{background-image:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Ccircle cx=%2712%27 cy=%2712%27 r=%2710%27 fill=%27%23F7C948%27 stroke=%27%23C99A1E%27 stroke-width=%271.5%27/%3E%3Crect x=%279%27 y=%279%27 width=%276%27 height=%276%27 fill=%27%238A141B%27/%3E%3C/svg%3E")}
+#fest-deco .fp.p-glow{background-image:radial-gradient(circle,rgba(255,224,150,.95) 0 30%,rgba(255,181,71,.45) 45%,transparent 70%);border-radius:50%;filter:blur(.3px)}
+#fest-deco{position:fixed;inset:0;pointer-events:none;z-index:35;overflow:hidden}
+#fest-deco .fest-band{position:absolute;left:0;right:0;top:0;height:5px;opacity:.95}
+#fest-deco .fp{position:absolute;top:-30px;width:var(--s,14px);height:var(--s,14px);background-size:contain;background-repeat:no-repeat;background-position:center;opacity:var(--o,.7);will-change:transform}
+#fest-deco .fp.p-bat{width:calc(var(--s,14px)*2)}
+#fest-deco.k-fall .fp{animation:fFall var(--t,14s) linear var(--dl,0s) infinite}
+#fest-deco.k-drift .fp{animation:fFall var(--t,14s) linear var(--dl,0s) infinite}
+#fest-deco.k-rise .fp{top:auto;bottom:-30px;animation:fRise var(--t,14s) linear var(--dl,0s) infinite}
+#fest-deco.k-twinkle .fp{animation:fTw var(--t,6s) ease-in-out var(--dl,0s) infinite;top:var(--y,10%)}
+@keyframes fFall{0%{transform:translate3d(0,0,0) rotate(0)}50%{transform:translate3d(var(--x,24px),52vh,0) rotate(180deg)}100%{transform:translate3d(calc(var(--x,24px)*-.4),108vh,0) rotate(360deg)}}
+@keyframes fRise{0%{transform:translate3d(0,0,0);opacity:0}12%{opacity:var(--o,.7)}88%{opacity:var(--o,.7)}100%{transform:translate3d(var(--x,24px),-108vh,0);opacity:0}}
+@keyframes fTw{0%,100%{opacity:0;transform:scale(.4) rotate(0)}50%{opacity:var(--o,.8);transform:scale(1) rotate(45deg)}}
+@media(prefers-reduced-motion:reduce){#fest-deco .fp{display:none}}
+@media print{#fest-deco{display:none}}
+.fest-greet{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 0 12px;padding:10px 14px;border-radius:12px;background:var(--stain-faint,rgba(0,0,0,.05));border:1px solid var(--stain-soft,rgba(0,0,0,.1));color:var(--gold,#9A6D00);font-weight:600;text-align:center;line-height:1.4}
+.fest-greet i{flex:none;width:20px;height:20px;background-size:contain;background-repeat:no-repeat;background-position:center}
+.fest-greet.g-father i{background-image:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Cpath fill=%27%23F4C20D%27 d=%27M12 2c4 3 6 7 5 12-1 4-3 7-5 8-2-1-4-4-5-8-1-5 1-9 5-12z%27/%3E%3Cpath fill=%27%23E0A400%27 d=%27M12 6v14%27 stroke=%27%23E0A400%27 stroke-width=%27.8%27/%3E%3C/svg%3E")}
+.fest-greet.g-xmas i{background-image:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23FFFFFF%27 stroke-width=%272%27 stroke-linecap=%27round%27%3E%3Cpath d=%27M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M9 4l3 2 3-2M9 20l3-2 3 2%27/%3E%3C/svg%3E")}
+.fest-greet.g-newyear i{background-image:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Cpath fill=%27%23F2C14E%27 d=%27M12 0l2.6 9.4L24 12l-9.4 2.6L12 24l-2.6-9.4L0 12l9.4-2.6z%27/%3E%3C/svg%3E")}
+.fest-greet.g-cny i{background-image:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Cg fill=%27%23FFB3C1%27%3E%3Ccircle cx=%2712%27 cy=%275.5%27 r=%274.5%27/%3E%3Ccircle cx=%2718.2%27 cy=%2710%27 r=%274.5%27/%3E%3Ccircle cx=%2715.8%27 cy=%2717.4%27 r=%274.5%27/%3E%3Ccircle cx=%278.2%27 cy=%2717.4%27 r=%274.5%27/%3E%3Ccircle cx=%275.8%27 cy=%2710%27 r=%274.5%27/%3E%3C/g%3E%3Ccircle cx=%2712%27 cy=%2712%27 r=%273%27 fill=%27%23F7C948%27/%3E%3C/svg%3E")}
+.fest-greet.g-valentine i{background-image:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Cpath fill=%27%23E0245E%27 d=%27M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z%27/%3E%3C/svg%3E")}
+.fest-greet.g-songkran i{background-image:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Cpath fill=%27%232BB6C4%27 fill-opacity=%27.85%27 d=%27M12 2C9 7 6 10.5 6 14a6 6 0 0 0 12 0c0-3.5-3-7-6-12z%27/%3E%3Cpath fill=%27%23fff%27 fill-opacity=%27.7%27 d=%27M9.5 13.5a2.5 2.5 0 0 0 2 2.9%27/%3E%3C/svg%3E")}
+.fest-greet.g-mother i{background-image:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Cg fill=%27%23FFFFFF%27 stroke=%27%23C9D8F2%27 stroke-width=%27.8%27%3E%3Cellipse cx=%2712%27 cy=%276%27 rx=%273%27 ry=%275%27/%3E%3Cellipse cx=%2712%27 cy=%276%27 rx=%273%27 ry=%275%27 transform=%27rotate(72 12 12)%27/%3E%3Cellipse cx=%2712%27 cy=%276%27 rx=%273%27 ry=%275%27 transform=%27rotate(144 12 12)%27/%3E%3Cellipse cx=%2712%27 cy=%276%27 rx=%273%27 ry=%275%27 transform=%27rotate(216 12 12)%27/%3E%3Cellipse cx=%2712%27 cy=%276%27 rx=%273%27 ry=%275%27 transform=%27rotate(288 12 12)%27/%3E%3C/g%3E%3Ccircle cx=%2712%27 cy=%2712%27 r=%272%27 fill=%27%23F6E7A6%27/%3E%3C/svg%3E")}
+.fest-greet.g-halloween i{background-image:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Cpath fill=%27%23FF8A1F%27 d=%27M12 2l2 5 5-2-2 5 5 2-5 2 2 5-5-2-2 5-2-5-5 2 2-5-5-2 5-2-2-5 5 2z%27/%3E%3C/svg%3E")}
+.fest-greet.g-loy i{background-image:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Cpath fill=%27%23F2C14E%27 d=%27M12 0l2.6 9.4L24 12l-9.4 2.6L12 24l-2.6-9.4L0 12l9.4-2.6z%27/%3E%3C/svg%3E")}
+#cd-fest .fest-greet{font-size:24px;padding:14px 22px;margin:18px auto 0;max-width:640px;color:#F2C14E;background:rgba(242,193,78,.08);border-color:rgba(242,193,78,.32)}
+#cd-fest .fest-greet i{width:28px;height:28px}
+/* v6.7 จบธีมเทศกาล */
 /* v6.4 หน้าเลือกธีม */
 .skin-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .skin-card{display:block;text-align:left;border:1.5px solid var(--line2);border-radius:var(--rs);background:var(--surface);padding:0;overflow:hidden;cursor:pointer;color:var(--ink)}
@@ -1134,6 +1291,7 @@ html body .icon-btn.sr-pill{width:auto;display:inline-flex;align-items:center;ga
         <div class="cd-clock num" id="cd-clock">--:--</div>
         <div class="cd-date" id="cd-date"></div>
         <div class="cd-wel">ยินดีต้อนรับ 🙏<small>Relax · Restore · Renew</small></div>
+        <div id="cd-fest"></div>
         <div class="cd-promo" id="cd-promo"></div>
         <div class="cd-waitline" id="cd-wait"></div>
       </div>
@@ -1703,6 +1861,15 @@ html body .icon-btn.sr-pill{width:auto;display:inline-flex;align-items:center;ga
             <label class="field"><span>หน้าลูกค้า (จอง/ดูคิว/แต้ม)</span><select id="skin-s-cust" class="input"></select></label>
             <button class="btn btn-primary btn-block" data-act="skinSave">บันทึกธีมของร้าน</button>
           </div>
+          <div class="sub-label" style="margin-top:18px">ธีมเทศกาล (เปลี่ยนเองตามวัน ทั้งเว็บหลัก เว็บพนักงาน หน้าลูกค้า และจอลูกค้า)</div>
+          <p class="muted sm" style="margin:4px 0 10px">กดการ์ดเพื่อดูตัวอย่างบนเครื่องนี้ · ช่วงเทศกาลจะใช้แทนธีมปกติ หมดช่วงแล้วกลับเป็นธีมเดิมเอง</p>
+          <div class="skin-grid" id="fest-list"></div>
+          <button class="btn btn-ghost btn-block" data-act="festPrevOff" id="fest-prev-off" hidden style="margin-top:8px">เลิกดูตัวอย่าง</button>
+          <div class="owner-only skin-shop">
+            <label class="row" style="padding:6px 0"><div><b>เปลี่ยนเป็นธีมเทศกาลอัตโนมัติ</b><div class="muted sm">ปิด = ใช้ธีมปกติตลอดปี</div></div><input type="checkbox" class="switch" id="fest-auto"></label>
+            <label class="row" style="padding:6px 0"><div><b>ของตกแต่งเคลื่อนไหว</b><div class="muted sm">หิมะ กลีบดอก โคมไฟ ฯลฯ · เครื่องที่ตั้งลดการเคลื่อนไหวจะไม่แสดงอยู่แล้ว</div></div><input type="checkbox" class="switch" id="fest-anim"></label>
+            <button class="btn btn-primary btn-block" data-act="festSave">บันทึกธีมเทศกาล</button>
+          </div>
         </div>
       </div>
       <div data-cat="dev" class="set-group"><h4>การแสดงผล (เฉพาะเครื่องนี้)</h4>
@@ -1771,7 +1938,7 @@ html body .icon-btn.sr-pill{width:auto;display:inline-flex;align-items:center;ga
         </div>
       </div>
       </div>
-      <p class="muted sm center" style="margin-top:24px">ประคบทอง Spa System v6.6</p>
+      <p class="muted sm center" style="margin-top:24px">ประคบทอง Spa System v6.7</p>
     </section>
   </main>
 </div>
@@ -2416,6 +2583,7 @@ var SCRIPT_URL = "https://script.google.com/macros/s/AKfycbylXf_kfZmAo2qN2UTnF4N
         if (j.now) offset = j.now - new Date().getTime();
         setMeta(j.shop, j.pp, j.prices, j.svcs);
         setIdle(j.promos, j.wait);
+        try { var fid = festPick(j.fest, nowMs()); festDeco(fid, !(j.fest && j.fest.anim === false)); var fg = $('cd-fest'); var fh = festGreetHtml(fid); if (fg && fg.innerHTML !== fh) fg.innerHTML = fh; } catch (fe) {}   // v6.7
         if (j.voiceVer != null) loadVoice(j.voiceVer);
         var sc = j.cast || {};
         // ใช้ข้อมูลเซิร์ฟเวอร์ ถ้าไม่มีสัญญาณตรงจากเครื่องแอดมิน หรือเซิร์ฟเวอร์มีการจ่ายเงินที่ใหม่กว่า (เช่น เงินเข้าอัตโนมัติ)
@@ -6070,13 +6238,15 @@ document.addEventListener('change', e => { if (e.target && e.target.id === 'wb-r
 
 /* ═════════ v6.4 ธีมหน้าตา ═════════ */
 const skinLocal = () => { try { return localStorage.getItem('spa_skin') || ''; } catch (e) { return ''; } };
-const skinEff = () => skinLocal() || (S && S.cfg && S.cfg.skins && S.cfg.skins.admin) || (localStorage.getItem('spa_skin_eff') || 'prakob');
+const festCfg = () => (S && S.cfg && S.cfg.fest) || null;
+const skinEff = () => festPick(festCfg()) || skinLocal() || (S && S.cfg && S.cfg.skins && S.cfg.skins.admin) || (localStorage.getItem('spa_skin_eff') || 'prakob');
 let SKIN_CUR = null;
 function skinSync(force) {
   if (window.__CUST) return;
   const id = skinEff();
   if (id === SKIN_CUR && !force) return;
   SKIN_CUR = id; skinApply(id);
+  festDeco(id.indexOf('fest-') === 0 ? id : '', !(festCfg() && festCfg().anim === false));   // v6.7
   try { localStorage.setItem('spa_skin_eff', id); } catch (e) {}
   applyTheme(localStorage.getItem(LS.theme) || 'auto');
   const tone = (SKINS.filter(x => x.id === id)[0] || {}).tone;
@@ -6087,10 +6257,25 @@ function renderSkins() {
   const loc = skinLocal(), shop = (S?.cfg?.skins || {});
   const card = (id, n, d, sw, on) => `<button class="skin-card ${on ? 'on' : ''}" data-act="skinPick" data-id="${id}"><span class="sw">${sw.map(c => `<i style="background:${c}"></i>`).join('')}</span><b>${esc(n)}</b><small>${esc(d)}</small></button>`;
   const shopSk = SKINS.filter(x => x.id === (shop.admin || 'prakob'))[0] || SKINS[0];
-  g.innerHTML = card('', 'ตามร้าน', 'ตอนนี้: ' + shopSk.n, shopSk.sw, !loc) + SKINS.map(x => card(x.id, x.n, x.d, x.sw, loc === x.id)).join('');
-  const opts = v => SKINS.map(x => `<option value="${x.id}" ${x.id === v ? 'selected' : ''}>${esc(x.n)}</option>`).join('');
+  g.innerHTML = card('', 'ตามร้าน', 'ตอนนี้: ' + shopSk.n, shopSk.sw, !loc) + SKINS.filter(x => !x.fest).map(x => card(x.id, x.n, x.d, x.sw, loc === x.id)).join('');
+  renderFest();
+  const opts = v => SKINS.filter(x => !x.fest).map(x => `<option value="${x.id}" ${x.id === v ? 'selected' : ''}>${esc(x.n)}</option>`).join('');
   ['admin', 'pager', 'cust'].forEach(k => { const el = $('#skin-s-' + k); if (el) el.innerHTML = opts(shop[k] || 'prakob'); });
 }
+/* v6.7 ธีมเทศกาล: ตั้งค่า + ดูตัวอย่าง */
+function renderFest() {
+  const box = $('#fest-list'); if (!box) return;
+  const fc = festCfg() || {};
+  $('#fest-auto').checked = fc.auto !== false; $('#fest-anim').checked = fc.anim !== false;
+  const cur = festOf(festToday());
+  box.innerHTML = FESTS.map(f => `<button class="skin-card ${FEST_PREVIEW === f.id ? 'on' : ''}" data-act="festPrev" data-id="${f.id}"><span class="sw">${f.sw.map(c => `<i style="background:${c}"></i>`).join('')}</span><b>${esc(f.n)}${cur === f.id ? ' · ตอนนี้' : ''}</b><small>${esc(f.d)}</small></button>`).join('');
+  $('#fest-prev-off').hidden = !FEST_PREVIEW;
+}
+Object.assign(A, {
+  festPrev: ({ id }) => { FEST_PREVIEW = FEST_PREVIEW === id ? '' : id; skinSync(true); renderFest(); if (FEST_PREVIEW) toast('ดูตัวอย่าง ' + festMeta(id).n + ' (เฉพาะเครื่องนี้ · กดอีกครั้งเพื่อเลิก)'); },
+  festPrevOff: () => { FEST_PREVIEW = ''; skinSync(true); renderFest(); },
+  festSave: (_, btn) => run(btn, async () => { await api('SET_CONFIG', { fest: { auto: $('#fest-auto').checked, anim: $('#fest-anim').checked } }); skinSync(true); renderFest(); toast('บันทึกธีมเทศกาลแล้ว', 'ok'); })
+});
 Object.assign(A, {
   skinPick: ({ id }) => { try { if (id) localStorage.setItem('spa_skin', id); else localStorage.removeItem('spa_skin'); } catch (e) {} skinSync(true); renderSkins(); },
   skinSave: (_, btn) => run(btn, async () => { await api('SET_CONFIG', { skins: { admin: $('#skin-s-admin').value, pager: $('#skin-s-pager').value, cust: $('#skin-s-cust').value } }); skinSync(true); renderSkins(); toast('บันทึกธีมของร้านแล้ว', 'ok'); })
